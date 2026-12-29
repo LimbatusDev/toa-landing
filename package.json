@@ -9,6 +9,9 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
+    "format": "prettier --write .",
+    "lint": "eslint .",
+    "typecheck": "astro check",
     "astro": "astro"
   },
   "dependencies": {
