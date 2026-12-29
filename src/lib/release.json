@@ -9,8 +9,16 @@
     "toa_0.1.0_amd64.deb",
     "toa_0.1.0_arm64.deb"
   ],
-  "aur": "available",
-  "homebrew": "pending",
-  "scoop": "pending",
-  "winget": "pending"
+  "managers": {
+    "aur": "0.1.0",
+    "homebrew": null,
+    "scoop": null,
+    "winget": null
+  },
+  "history": [
+    {
+      "version": "0.1.0",
+      "date": "2026-12-26"
+    }
+  ]
 }

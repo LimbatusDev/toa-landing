@@ -7,7 +7,10 @@ import tailwindcss from '@tailwindcss/vite';
 // https://astro.build/config
 export default defineConfig({
   site: 'https://toa.limbatus.com',
-  integrations: [react(), sitemap()],
+  integrations: [
+    react(),
+    sitemap({ i18n: { defaultLocale: 'en', locales: { en: 'en', es: 'es' } } }),
+  ],
   vite: {
     plugins: [tailwindcss()],
   },

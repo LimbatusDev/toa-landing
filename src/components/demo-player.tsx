@@ -12,6 +12,7 @@ import {
   VolumeX,
 } from 'lucide-react';
 import '../styles/player.css';
+import type { Lang } from '../lib/pages';
 
 // Each line spans one bar of its instrumental backing track.
 const tracks = [
@@ -81,7 +82,46 @@ function clock(seconds: number) {
   return `0:${String(Math.floor(seconds)).padStart(2, '0')}`;
 }
 
-export default function DemoPlayer() {
+const labels = {
+  en: {
+    position: 'Position in the song',
+    of: 'of',
+    repeat: 'Repeat song',
+    previous: 'Previous song',
+    next: 'Next song',
+    pause: 'Pause',
+    play: 'Play',
+    mute: 'Mute',
+    unmute: 'Unmute',
+    view: 'Player view',
+    library: 'Library',
+    lyrics: 'Lyrics',
+    lyricsFor: 'Lyrics for',
+    by: 'by',
+    error: 'Couldn’t play this track. Press play to try again.',
+  },
+  es: {
+    position: 'Posición en la canción',
+    of: 'de',
+    repeat: 'Repetir canción',
+    previous: 'Canción anterior',
+    next: 'Canción siguiente',
+    pause: 'Pausar',
+    play: 'Reproducir',
+    mute: 'Silenciar',
+    unmute: 'Activar sonido',
+    view: 'Vista del reproductor',
+    library: 'Biblioteca',
+    lyrics: 'Letra',
+    lyricsFor: 'Letra de',
+    by: 'de',
+    error:
+      'No se pudo reproducir la pista. Pulsa reproducir para volver a intentarlo.',
+  },
+};
+
+export default function DemoPlayer({ lang }: { lang: Lang }) {
+  const t = labels[lang];
   const audio = useRef<HTMLAudioElement>(null);
   const [index, setIndex] = useState(0);
   const [time, setTime] = useState(0);
@@ -165,8 +205,8 @@ export default function DemoPlayer() {
             max={track.seconds}
             step="0.1"
             value={time}
-            aria-label="Position in the song"
-            aria-valuetext={`${clock(time)} of ${clock(track.seconds)}`}
+            aria-label={t.position}
+            aria-valuetext={`${clock(time)} ${t.of} ${clock(track.seconds)}`}
             onChange={(event) => seek(event.target.valueAsNumber)}
           />
         </div>
@@ -176,21 +216,21 @@ export default function DemoPlayer() {
         </div>
         <div className="transport">
           <button
-            aria-label="Repeat song"
+            aria-label={t.repeat}
             aria-pressed={loop}
             onClick={() => setLoop(!loop)}
           >
             <Repeat1 size={20} />
           </button>
           <button
-            aria-label="Previous song"
+            aria-label={t.previous}
             onClick={() => play((index + tracks.length - 1) % tracks.length)}
           >
             <SkipBack fill="currentColor" />
           </button>
           <button
             className="toggle"
-            aria-label={playing ? 'Pause' : 'Play'}
+            aria-label={playing ? t.pause : t.play}
             onClick={toggle}
           >
             {playing ? (
@@ -200,36 +240,34 @@ export default function DemoPlayer() {
             )}
           </button>
           <button
-            aria-label="Next song"
+            aria-label={t.next}
             onClick={() => play((index + 1) % tracks.length)}
           >
             <SkipForward fill="currentColor" />
           </button>
           <button
-            aria-label={muted ? 'Unmute' : 'Mute'}
+            aria-label={muted ? t.unmute : t.mute}
             onClick={() => setMuted(!muted)}
           >
             {muted ? <VolumeX size={21} /> : <Volume2 size={21} />}
           </button>
         </div>
-        {failed && (
-          <p role="alert">Couldn’t play this track. Press play to try again.</p>
-        )}
+        {failed && <p role="alert">{t.error}</p>}
       </div>
       <div className="collection">
-        <div className="switch" role="group" aria-label="Player view">
+        <div className="switch" role="group" aria-label={t.view}>
           <button aria-pressed={!lyrics} onClick={() => setLyrics(false)}>
-            <ListMusic size={21} /> Library
+            <ListMusic size={21} /> {t.library}
           </button>
           <button aria-pressed={lyrics} onClick={() => setLyrics(true)}>
-            <MicVocal size={19} /> Lyrics
+            <MicVocal size={19} /> {t.lyrics}
           </button>
         </div>
         {lyrics ? (
           <ol
             className="verses"
             key={index}
-            aria-label={`Lyrics for ${track.title}`}
+            aria-label={`${t.lyricsFor} ${track.title}`}
           >
             {track.lines.map((line, i) => (
               <li key={i}>
@@ -252,12 +290,13 @@ export default function DemoPlayer() {
                 <button
                   aria-current={index === i}
                   onClick={() => (i === index ? toggle() : play(i))}
-                  aria-label={`${index === i && playing ? 'Pause' : 'Play'} ${item.title} by ${item.artist}`}
+                  aria-label={`${index === i && playing ? t.pause : t.play} ${item.title} ${t.by} ${item.artist}`}
                 >
                   <img
                     width="60"
                     height="60"
-                    src={`/covers/${i}.webp`}
+                    src={`/covers/${i}-thumb.webp`}
+                    fetchPriority="low"
                     loading="lazy"
                     alt=""
                   />

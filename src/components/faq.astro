@@ -1,0 +1,139 @@
+---
+import { Plus } from 'lucide-react';
+import { pathFor, type Lang } from '../lib/pages';
+interface Props {
+	lang: Lang;
+}
+const { lang } = Astro.props;
+const es = lang === 'es';
+const questions = es
+	? [
+			[
+				'¿Cuánto cuesta Toa?',
+				'Es gratis y de código abierto, bajo la licencia GNU GPL v3. No necesitas una cuenta ni una suscripción.',
+			],
+			[
+				'¿Qué versión debo descargar?',
+				'Elige tu sistema y procesador en Descargas. Si no sabes qué procesador tienes, abre «¿Cuál necesito?». En Mac se requiere un chip de Apple.',
+			],
+			[
+				'¿Qué formatos puedo reproducir?',
+				'Toa reproduce MP3, FLAC, WAV, M4A/AAC, Ogg Vorbis y Opus. También puedes importar listas M3U de archivos locales.',
+			],
+			[
+				'¿Puedo escuchar pódcasts sin internet?',
+				'Sí. Descarga los episodios mientras tengas conexión. Toa guarda tu posición para que puedas continuar más tarde.',
+			],
+			[
+				'¿Dónde se guardan mis datos?',
+				'La biblioteca, las listas y el historial se guardan en tu equipo. Last.fm, ListenBrainz y Discord están desconectados de forma predeterminada.',
+			],
+			[
+				'¿Cómo veo las letras sincronizadas?',
+				'Abre la canción que está sonando y elige Letras. Si hay una letra sincronizada, pulsa un verso para escuchar esa parte.',
+			],
+		]
+	: [
+			[
+				'How much does Toa cost?',
+				'Toa is free and open source under the GNU GPL v3. You don’t need an account or subscription.',
+			],
+			[
+				'Which version should I download?',
+				'Choose your operating system and processor under Downloads. Open “Which one do I need?” for help identifying your processor. Macs require Apple silicon.',
+			],
+			[
+				'Which audio formats can I play?',
+				'Toa plays MP3, FLAC, WAV, M4A/AAC, Ogg Vorbis and Opus. You can also import M3U playlists of local files.',
+			],
+			[
+				'Can I listen to podcasts offline?',
+				'Yes. Download episodes while you’re online. Toa saves your position so you can pick up where you left off.',
+			],
+			[
+				'Where is my data stored?',
+				'Your library, playlists and listening history stay on your computer. Last.fm, ListenBrainz and Discord start disconnected.',
+			],
+			[
+				'How do I follow synced lyrics?',
+				'Open Now Playing and choose Lyrics. When synced lyrics are available, select a line to hear that part of the song.',
+			],
+		];
+---
+
+<section id="faq" class="wrap" aria-labelledby="faq-title">
+	<div>
+		<h2 id="faq-title">
+			{es ? 'Preguntas ' : 'Common '}
+			<span class="script">{es ? 'frecuentes.' : 'questions.'}</span>
+		</h2>
+		<a class="text-link" href={pathFor(lang, 'guides')}>
+			{es ? 'Ver las guías de Toa' : 'Browse the Toa guides'} →
+		</a>
+	</div>
+	<div>
+		{questions.map(([question, answer]) => (
+			<details>
+				<summary>
+					{question}
+					<Plus aria-hidden={true} size={21} />
+				</summary>
+				<p>{answer}</p>
+			</details>
+		))}
+	</div>
+</section>
+<style>
+	#faq {
+		border-block: 1px solid var(--line);
+		display: grid;
+		grid-template-columns: 38% 1fr;
+		gap: 7%;
+		padding-block: clamp(56px, 7vw, 110px);
+		margin-bottom: 38px;
+	}
+	h2 {
+		margin-bottom: 30px;
+	}
+	details {
+		border-bottom: 1px solid var(--line);
+	}
+	summary {
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		gap: 15px;
+		font-size: clamp(18px, 1.7vw, 22px);
+		font-weight: 650;
+		padding-block: 20px;
+		list-style: none;
+	}
+	summary::-webkit-details-marker {
+		display: none;
+	}
+	summary :global(svg) {
+		flex: none;
+		color: var(--cyan);
+	}
+	details[open] :global(svg) {
+		transform: rotate(45deg);
+	}
+	summary:hover {
+		color: var(--cyan);
+	}
+	p {
+		color: var(--pale);
+		line-height: 1.6;
+		font-size: 18px;
+		margin-bottom: 20px;
+	}
+	@media (max-width: 760px) {
+		#faq {
+			grid-template-columns: 1fr;
+			gap: 24px;
+		}
+		h2 {
+			margin-bottom: 16px;
+		}
+	}
+</style>

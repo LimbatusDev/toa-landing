@@ -1,17 +1,21 @@
 ---
 import type { getScreenshots } from '../lib/screenshots';
+import type { Lang } from '../lib/pages';
 
 interface Props {
+	lang: Lang;
 	screenshots: Awaited<ReturnType<typeof getScreenshots>>;
 }
 
 const { screenshots } = Astro.props;
+const es = Astro.props.lang === 'es';
 const initial = 'now-playing';
 ---
 
 <section id="explore" aria-labelledby="explore-title" class="wrap">
 	<h2 id="explore-title">
-		Explore <span class="script">Toa.</span>
+		{es ? 'Explora ' : 'Explore '}
+		<span class="script">Toa.</span>
 	</h2>
 	<div class="tabs" role="tablist" aria-labelledby="explore-title">
 		{screenshots.map(({ id, title }) => (
@@ -37,7 +41,11 @@ const initial = 'now-playing';
 				<a
 					href={image.src}
 					target="_blank"
-					title={`View ${title} at full size in a new tab`}
+					title={
+						es
+							? `Ver ${title} en tamaño completo en otra pestaña`
+							: `View ${title} at full size in a new tab`
+					}
 				>
 					<img
 						{...image}

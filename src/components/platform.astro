@@ -1,0 +1,185 @@
+---
+import { ArrowUpRight } from 'lucide-react';
+import { pathFor, guides, type Lang, type Page } from '../lib/pages';
+import {
+	systems,
+	platforms,
+	downloads,
+	checksums,
+	version,
+	type System,
+} from '../lib/release';
+import Downloads from './downloads.astro';
+interface Props {
+	lang: Lang;
+	os: System;
+	page: Page;
+}
+const { lang, os, page } = Astro.props;
+const es = lang === 'es';
+const instructions = {
+	linux: es
+		? [
+				[
+					'Ubuntu y Fedora',
+					'Comprueba tu procesador con uname -m. Descarga el archivo DEB para Ubuntu o RPM para Fedora y ábrelo con el instalador de software.',
+				],
+				[
+					'AppImage',
+					'Para usar Toa sin instalar paquetes, descarga la AppImage y activa el permiso de ejecución en Propiedades → Permisos. Ábrela con un doble clic.',
+				],
+				[
+					'Arch Linux',
+					'El paquete toa-player-bin del AUR usa los binarios de Toa. Revisa el PKGBUILD antes de instalarlo con tu asistente del AUR.',
+				],
+			]
+		: [
+				[
+					'Ubuntu and Fedora',
+					'Check your processor with uname -m. Download the DEB for Ubuntu or the RPM for Fedora, then open it in your software installer.',
+				],
+				[
+					'AppImage',
+					'To run Toa without installing packages, download the AppImage and allow it to run as a program under Properties → Permissions. Double-click it to launch.',
+				],
+				[
+					'Arch Linux',
+					'The toa-player-bin package in the AUR uses Toa release binaries. Review the PKGBUILD before installing it with your AUR helper.',
+				],
+			],
+	windows: es
+		? [
+				[
+					'Intel, AMD o ARM',
+					'En Configuración → Sistema → Información, consulta el tipo de sistema. Elige x64 para un procesador Intel o AMD de 64 bits y ARM64 para Windows en ARM.',
+				],
+				[
+					'Instalador o ZIP',
+					'El instalador .exe añade Toa al menú Inicio de tu cuenta. Si prefieres el ZIP, extrae la carpeta completa y ejecuta toa.exe. Ambos guardan los ajustes en tu perfil.',
+				],
+				[
+					'WinGet y Scoop',
+					'WinGet instala la aplicación con el instalador. Scoop utiliza el ZIP. Cada gestor publica a su ritmo; comprueba la versión que aparece junto a su nombre.',
+				],
+			]
+		: [
+				[
+					'Intel, AMD or ARM',
+					'Find System type in Settings → System → About. Choose x64 for a 64-bit Intel or AMD processor, or ARM64 for Windows on ARM.',
+				],
+				[
+					'Installer or ZIP',
+					'The .exe installer adds Toa to the Start menu for your account. To use the ZIP instead, extract the entire folder and run toa.exe. Both save settings in your user profile.',
+				],
+				[
+					'WinGet and Scoop',
+					'WinGet uses the installer. Scoop uses the ZIP. Each manager publishes independently, so check the version beside its name.',
+				],
+			],
+	macos: es
+		? [
+				[
+					'Comprueba el chip de tu Mac',
+					'Abre el menú Apple → Acerca de este Mac. El paquete ARM64 requiere un chip de Apple de la serie M. No es compatible con Mac con procesador Intel.',
+				],
+				[
+					'Imagen de disco',
+					'Abre el archivo DMG, arrastra Toa a Aplicaciones, expulsa la imagen y abre Toa desde Aplicaciones.',
+				],
+				[
+					'Homebrew',
+					'Si usas Homebrew, puedes elegir el cask en lugar del DMG. Cuando se publique, copia el comando de instalación de esta página y ejecútalo en Terminal.',
+				],
+			]
+		: [
+				[
+					'Check your Mac chip',
+					'Open the Apple menu → About This Mac. The ARM64 build requires an Apple M-series chip. It won’t run on an Intel Mac.',
+				],
+				[
+					'Disk image',
+					'Open the DMG, drag Toa into Applications, eject the disk image and launch Toa from Applications.',
+				],
+				[
+					'Homebrew',
+					'If you use Homebrew, you can choose the cask instead of opening the DMG yourself. Once published, copy the install command on this page into Terminal.',
+				],
+			],
+};
+const file = downloads.find((pkg) => pkg.os === os);
+const command =
+	os === 'linux'
+		? 'sha256sum --check --ignore-missing SHA256SUMS'
+		: os === 'macos'
+			? `shasum -a 256 Toa-${version}-arm64.dmg`
+			: 'Get-FileHash .\\Toa* -Algorithm SHA256';
+---
+
+<div class="wrap page-heading">
+	<h1>
+		{es ? 'Toa para ' : 'Toa for '}
+		<span class="script">{systems[os]}</span>
+	</h1>
+	<p class="lead">{page.description}</p>
+</div>
+<Downloads {lang} {os} />
+<div class="wrap reading-grid">
+	<article>
+		<h2>
+			{es
+				? `Cómo instalar Toa en ${systems[os]}`
+				: `How to install Toa on ${systems[os]}`}
+		</h2>
+		{instructions[os].map(([title, description]) => (
+			<section>
+				<h3>{title}</h3>
+				<p>{description}</p>
+			</section>
+		))}
+		{file && checksums && (
+			<section>
+				<h3>{es ? 'Verifica tu descarga' : 'Verify your download'}</h3>
+				<p>
+					{es ? 'Guarda ' : 'Save '}
+					<a href={checksums}>SHA256SUMS</a>
+					{es
+						? ' junto al paquete. Abre una terminal en esa carpeta y ejecuta el siguiente comando antes de instalar.'
+						: ' next to your package. Open a terminal in that folder and run the following command before installing.'}
+				</p>
+				<pre><code>{command}</code></pre>
+				<p>
+					{os === 'linux'
+						? es
+							? 'Busca el nombre del archivo seguido de OK.'
+							: 'Look for the filename followed by OK.'
+						: es
+							? 'Compara el resultado con el valor de tu archivo en SHA256SUMS.'
+							: 'Compare the result with the entry for your file in SHA256SUMS.'}{' '}
+					{es
+						? 'Si no coincide, no instales el archivo. La suma verifica la integridad del archivo, pero no acredita al editor.'
+						: 'If it doesn’t match, don’t install the file. A checksum verifies file integrity but cannot authenticate the publisher.'}
+				</p>
+			</section>
+		)}
+	</article>
+	<aside>
+		<h2>{es ? 'Otros sistemas' : 'Other platforms'}</h2>
+		{platforms
+			.filter((id) => id !== os)
+			.map((id) => (
+				<a href={pathFor(lang, id)}>
+					{systems[id]}
+					<ArrowUpRight size={18} />
+				</a>
+			))}
+		<h2>{es ? 'Guías' : 'Guides'}</h2>
+		{guides(lang)
+			.filter((g) => os === 'linux' || !g.slug.startsWith('install-'))
+			.map((g) => (
+				<a href={pathFor(lang, `guides/${g.slug}`)}>
+					{g.title}
+					<ArrowUpRight size={18} />
+				</a>
+			))}
+	</aside>
+</div>

@@ -1,0 +1,83 @@
+---
+import { ArrowUp } from 'lucide-react';
+import { type Lang, pathFor } from '../lib/pages';
+import { platforms, systems } from '../lib/release';
+import Logo from './logo.astro';
+interface Props {
+	lang: Lang;
+}
+const { lang } = Astro.props;
+const es = lang === 'es';
+---
+
+<footer class="wrap">
+	<a href={pathFor(lang)} aria-label={es ? 'Inicio' : 'Home'}>
+		<Logo />
+	</a>
+	<nav aria-label={es ? 'Pie de página' : 'Footer'}>
+		{platforms.map((os) => (
+			<a href={pathFor(lang, os)}>{systems[os]}</a>
+		))}
+		<a href={pathFor(lang, 'guides')}>{es ? 'Guías' : 'Guides'}</a>
+		<a href={pathFor(lang, 'changelog')}>{es ? 'Novedades' : 'Changelog'}</a>
+		<a href={`${pathFor(lang)}#faq`}>{es ? 'Preguntas frecuentes' : 'FAQ'}</a>
+	</nav>
+	<p>
+		{es ? 'Creado por ' : 'Made by '}
+		<a href="https://limbatus.com">Limbatus</a>.
+	</p>
+	<a class="top" href="#home" aria-label={es ? 'Volver arriba' : 'Back to top'}>
+		<ArrowUp size={21} />
+	</a>
+</footer>
+<style>
+	footer,
+	nav {
+		display: flex;
+		align-items: center;
+		gap: 22px;
+		flex-wrap: wrap;
+	}
+	footer {
+		border-top: 1px solid var(--line);
+		padding-block: 36px 50px;
+		justify-content: space-between;
+		color: var(--pale);
+	}
+	nav {
+		justify-content: center;
+		row-gap: 12px;
+	}
+	a {
+		font-weight: 650;
+		color: var(--cream);
+	}
+	a:hover {
+		color: var(--cyan);
+	}
+	footer :global(.logo) {
+		width: 90px;
+	}
+	.top {
+		width: 44px;
+		height: 44px;
+		display: grid;
+		place-items: center;
+		border-radius: 50%;
+		border: 1px solid #ffffff60;
+	}
+	@media (max-width: 1050px) {
+		footer {
+			font-size: 15px;
+			gap: 16px;
+		}
+		nav {
+			order: 1;
+			width: 100%;
+			justify-content: flex-start;
+		}
+		footer :global(.logo) {
+			width: 74px;
+		}
+	}
+</style>

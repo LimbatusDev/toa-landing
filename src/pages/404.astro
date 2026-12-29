@@ -1,0 +1,33 @@
+---
+import Layout from '../layouts/site.astro';
+const page = {
+	slug: '404',
+	title: '404 — Toa',
+	description: 'Page not found · Página no encontrada',
+};
+---
+
+<Layout lang="en" {page}>
+	<div class="wrap page-heading">
+		<h1>
+			404 <span class="script">Toa</span>
+		</h1>
+		<p class="lead">
+			Page not found. <span lang="es">Página no encontrada.</span>
+		</p>
+		<a class="button primary" href="/">
+			Back to Toa
+		</a>
+		<a class="button" lang="es" href="/es/">
+			Volver al inicio
+		</a>
+	</div>
+</Layout>
+<style>
+	.page-heading {
+		padding-block: 16vh;
+	}
+	.button {
+		margin-top: 28px;
+	}
+</style>
