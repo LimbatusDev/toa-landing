@@ -5,8 +5,9 @@ import { platforms, systems } from '../lib/release';
 import Logo from './logo.astro';
 interface Props {
 	lang: Lang;
+	localFaq: boolean;
 }
-const { lang } = Astro.props;
+const { lang, localFaq } = Astro.props;
 const es = lang === 'es';
 ---
 
@@ -20,7 +21,9 @@ const es = lang === 'es';
 		))}
 		<a href={pathFor(lang, 'guides')}>{es ? 'Guías' : 'Guides'}</a>
 		<a href={pathFor(lang, 'changelog')}>{es ? 'Novedades' : 'Changelog'}</a>
-		<a href={`${pathFor(lang)}#faq`}>{es ? 'Preguntas frecuentes' : 'FAQ'}</a>
+		<a href={localFaq ? '#faq' : `${pathFor(lang)}#faq`}>
+			{es ? 'Preguntas frecuentes' : 'FAQ'}
+		</a>
 	</nav>
 	<p>
 		{es ? 'Creado por ' : 'Made by '}

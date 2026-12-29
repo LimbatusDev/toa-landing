@@ -2,7 +2,7 @@
 import { ArrowUpRight, Globe, Menu, X } from 'lucide-react';
 import { siGithub } from 'simple-icons';
 import { pathFor, type Lang } from '../lib/pages';
-import { repo } from '../lib/release';
+import { platforms, repo } from '../lib/release';
 import BrandIcon from './brand-icon.astro';
 import Logo from './logo.astro';
 
@@ -35,7 +35,13 @@ const home = pathFor(lang);
 		<a href={`${home}#features`}>{es ? 'Funciones' : 'Features'}</a>
 		<a href={`${home}#privacy`}>{es ? 'Privacidad' : 'Privacy'}</a>
 		<a href={pathFor(lang, 'guides')}>{es ? 'Guías' : 'Guides'}</a>
-		<a href={`${home}#downloads`}>{es ? 'Descargas' : 'Downloads'}</a>
+		<a
+			href={
+				platforms.some((os) => os === slug) ? '#downloads' : `${home}#downloads`
+			}
+		>
+			{es ? 'Descargas' : 'Downloads'}
+		</a>
 	</nav>
 	<div class="tools">
 		<a

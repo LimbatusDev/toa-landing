@@ -10,6 +10,7 @@ import {
 	type System,
 } from '../lib/release';
 import Downloads from './downloads.astro';
+import FAQ from './faq.astro';
 interface Props {
 	lang: Lang;
 	os: System;
@@ -183,3 +184,4 @@ const command =
 			))}
 	</aside>
 </div>
+<FAQ {lang} {os} />

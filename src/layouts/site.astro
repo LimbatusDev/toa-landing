@@ -221,6 +221,6 @@ const structuredData = JSON.stringify({
 			)}
 			<slot />
 		</main>
-		<Footer {lang} />
+		<Footer {lang} localFaq={!slug || !!os} />
 	</body>
 </html>
