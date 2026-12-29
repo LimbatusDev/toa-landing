@@ -1,0 +1,43 @@
+<svg
+	class="logo"
+	viewBox="0 0 110 40"
+	width="110"
+	height="40"
+	role="img"
+	aria-label="Toa"
+>
+	<g transform="translate(0 1) scale(.091)">
+		<path
+			fill="#0cb6ff"
+			d="M0 64V44C0 19 20 0 43 0C54 0 65 6 82 15L330 158C353 171 366 187 366 208C366 229 353 245 330 259L249 307C272 287 282 270 282 252C282 195 195 181 131 168C100 162 86 158 86 149C86 135 137 127 137 105C137 72 26 77 0 64ZM0 78C28 85 103 85 103 104C103 118 29 126 29 158C29 198 172 189 172 235C172 273 12 310 42 416C18 414 0 395 0 370Z"
+		/>
+		<path
+			class="current"
+			fill="none"
+			stroke="#cafaff"
+			stroke-linecap="round"
+			stroke-width="12"
+			pathLength="100"
+			d="M7 72C60 80 121 77 121 105S62 129 62 151C62 184 210 170 210 238C210 284 40 307 60 399"
+		/>
+	</g>
+	<path
+		transform="translate(44 7) scale(.25)"
+		fill="currentColor"
+		fill-rule="evenodd"
+		d="M14 0H39V22H66V44H39V69C39 82 49 85 64 78L71 98C63 102 57 104 48 104C24 104 14 91 14 70V44H0V22H14ZM117 18A46 43 0 1 0 117 104A46 43 0 1 0 117 18ZM117 40A21 21 0 1 1 117 82A21 21 0 1 1 117 40ZM237 28V21H262V102H237V94C230 101 221 104 211 104C187 104 169 86 169 61C169 37 187 18 211 18Q227 18 237 28ZM215 40A21 21 0 1 1 215 82A21 21 0 1 1 215 40Z"
+	/>
+</svg>
+<style>
+	.current {
+		stroke-dasharray: 16 120;
+		stroke-dashoffset: 18;
+		animation: stream 5s ease-in-out infinite;
+	}
+	@keyframes stream {
+		40%,
+		100% {
+			stroke-dashoffset: -104;
+		}
+	}
+</style>

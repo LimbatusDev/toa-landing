@@ -1,1 +1,146 @@
 @import 'tailwindcss';
+
+:root {
+  --night: #070b40;
+  --cream: #fff9ec;
+  --cyan: #0cb6ff;
+  --pale: #bbc5e9;
+  --river: #0b5eb4;
+  --line: #b6c3ff36;
+  color-scheme: dark;
+  scroll-behavior: smooth;
+  font-family: 'Figtree Variable', sans-serif;
+  color: var(--cream);
+  background: var(--night);
+}
+body {
+  overflow-x: clip;
+}
+button,
+summary {
+  cursor: pointer;
+}
+a:focus-visible,
+button:focus-visible,
+summary:focus-visible,
+input:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 5px;
+}
+::selection {
+  background: #a0efff;
+  color: var(--night);
+}
+.skip {
+  position: absolute;
+  left: 12px;
+  top: 12px;
+  z-index: 10;
+  padding: 12px 26px;
+  border-radius: 32px;
+  color: var(--night);
+  background: var(--cream);
+  transform: translateY(-150%);
+}
+.skip:focus {
+  transform: none;
+}
+.wrap {
+  width: min(86%, 1090px);
+  margin-inline: auto;
+}
+.button {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 11px;
+  height: 56px;
+  border-radius: 999px;
+  padding: 0 28px;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.018em;
+  transition:
+    background 0.2s,
+    transform 0.2s,
+    box-shadow 0.2s,
+    border-color 0.2s;
+}
+.button:hover {
+  transform: translateY(-2px);
+}
+.button:active {
+  transform: translateY(0);
+}
+.primary {
+  color: var(--night);
+  background: var(--cyan);
+  box-shadow: 0 5px 24px #05195624;
+}
+.primary:hover {
+  background: #55d7ff;
+  box-shadow: 0 6px 30px #00a6ff36;
+}
+.primary:focus-visible {
+  outline-color: var(--cream);
+}
+.text-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 18px;
+  font-weight: 680;
+  color: var(--cyan);
+}
+.text-link:hover,
+.text-link:focus-visible {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.script {
+  font-family: 'Yellowtail', cursive;
+  font-weight: 400;
+  letter-spacing: -0.025em;
+  color: var(--cyan);
+  font-size: 1.15em;
+  line-height: 0.9;
+}
+h2 {
+  font-size: clamp(44px, 5vw, 76px);
+  font-weight: 780;
+  letter-spacing: -0.056em;
+  line-height: 1.06;
+  text-wrap: balance;
+}
+.lead {
+  margin-top: 22px;
+  color: var(--pale);
+  font-size: clamp(17px, 1.42vw, 21px);
+  line-height: 1.5;
+  text-wrap: balance;
+}
+#demo {
+  padding: clamp(96px, 10vw, 184px) 0 70px;
+  text-align: center;
+}
+@media (max-width: 760px) {
+  .wrap {
+    width: 89%;
+  }
+  .button {
+    height: 50px;
+    padding-inline: 21px;
+    font-size: 16px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

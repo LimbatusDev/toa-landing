@@ -1,0 +1,285 @@
+---
+import {
+	ArrowUpRight,
+	Box,
+	Check,
+	ChevronDown,
+	Copy,
+	Download,
+} from 'lucide-react';
+import { siArchlinux, siFedora, siUbuntu } from 'simple-icons';
+import BrandIcon from './BrandIcon.astro';
+
+const releases = 'https://github.com/LimbatusDev/toa-player/releases';
+const version = '0.1.0';
+const architectures = [
+	{ label: 'Intel / AMD', arch: 'x86_64', deb: 'amd64' },
+	{ label: 'ARM64', arch: 'aarch64', deb: 'arm64' },
+];
+const packages = [
+	{
+		name: 'Ubuntu',
+		format: '.deb',
+		icon: siUbuntu,
+		files: architectures.map((cpu) => `toa_${version}_${cpu.deb}.deb`),
+	},
+	{
+		name: 'Fedora',
+		format: '.rpm',
+		icon: siFedora,
+		files: architectures.map((cpu) => `toa-${version}-1.${cpu.arch}.rpm`),
+	},
+	{
+		name: 'AppImage',
+		format: '.AppImage',
+		files: architectures.map((cpu) => `Toa-${version}-${cpu.arch}.AppImage`),
+	},
+];
+---
+
+<section class="wrap" id="downloads" aria-labelledby="download-title">
+	<div>
+		<h2 id="download-title">
+			Get <span class="script">Toa.</span>
+		</h2>
+		<p class="lead">
+			Linux &nbsp;·&nbsp;{' '}
+			<a class="text-link" href={`${releases}/tag/v${version}`}>
+				v{version} release notes <ArrowUpRight size={17} />
+			</a>
+		</p>
+	</div>
+	<fieldset>
+		<legend>Choose your architecture</legend>
+		<div class="architecture">
+			{architectures.map(({ label, arch }, i) => (
+				<label>
+					<input
+						class="sr-only"
+						type="radio"
+						name="cpu"
+						value={arch}
+						checked={i === 0}
+					/>
+					{label} {i === 0 && <span>64-bit</span>}
+				</label>
+			))}
+		</div>
+		<details>
+			<summary>
+				Which one do I need? <ChevronDown size={17} />
+			</summary>
+			<p>
+				Run <code>uname -m</code> in a terminal. Choose Intel / AMD for{' '}
+				<code>x86_64</code> or ARM64 for <code>aarch64</code>.
+			</p>
+		</details>
+	</fieldset>
+	<ul>
+		{packages.map(({ name, format, icon, files }) => (
+			<li>
+				{files.map((filename, i) => (
+					<a
+						class="package"
+						data-cpu={architectures[i].arch}
+						href={`${releases}/download/v${version}/${filename}`}
+						aria-label={`Download ${name} ${format} for ${architectures[i].label}`}
+					>
+						{icon ? <BrandIcon icon={icon} size={31} /> : <Box size={31} />}
+						<strong>{name}</strong>
+						<span>{format}</span>
+						<Download size={22} />
+					</a>
+				))}
+			</li>
+		))}
+		<li>
+			<a
+				class="package"
+				href="https://aur.archlinux.org/packages/toa-player-bin"
+			>
+				<BrandIcon icon={siArchlinux} size={31} />
+				<strong>Arch Linux</strong>
+				<span>AUR</span>
+				<ArrowUpRight size={23} />
+			</a>
+			<button class="copy" aria-label="Copy Arch Linux install command">
+				<code>yay -S toa-player-bin</code>
+				<Copy size={16} />
+				<Check size={16} />
+				<span aria-live="polite"></span>
+			</button>
+		</li>
+	</ul>
+</section>
+<script>
+	const copy = document.querySelector<HTMLButtonElement>('.copy')!;
+	const command = copy.querySelector('code')!;
+	const status = copy.querySelector('span')!;
+	let reset: number;
+	copy.addEventListener('click', async () => {
+		try {
+			await navigator.clipboard.writeText(command.innerText);
+			copy.classList.add('copied');
+			status.textContent = 'Copied';
+		} catch {
+			window.getSelection()?.selectAllChildren(command);
+			status.textContent = 'Select and copy';
+		}
+		clearTimeout(reset);
+		reset = window.setTimeout(() => {
+			copy.classList.remove('copied');
+			status.textContent = '';
+		}, 2500);
+	});
+</script>
+<style>
+	#downloads {
+		display: grid;
+		grid-template-columns: 40% 51%;
+		column-gap: 9%;
+		grid-template-rows: min-content auto;
+		padding: clamp(70px, 8vw, 139px) 0;
+	}
+	.lead {
+		margin-top: 16px;
+		font-size: 17px;
+	}
+	.lead .text-link {
+		color: inherit;
+		font-size: inherit;
+		font-weight: 500;
+	}
+	fieldset {
+		margin-top: 38px;
+	}
+	legend {
+		font-size: 19px;
+		font-weight: 640;
+		margin-bottom: 14px;
+	}
+	.architecture {
+		display: inline-flex;
+		padding: 5px;
+		background: #1a2160;
+		border-radius: 40px;
+	}
+	label {
+		font-weight: 700;
+		padding: 11px 22px;
+		border-radius: 32px;
+		cursor: pointer;
+		color: var(--pale);
+	}
+	label:hover {
+		color: var(--cream);
+	}
+	label:has(:checked) {
+		background: var(--cyan);
+		color: var(--night);
+	}
+	label:has(:focus-visible) {
+		outline: 3px solid var(--cream);
+		outline-offset: 3px;
+	}
+	details {
+		margin-top: 17px;
+		color: var(--pale);
+		max-width: 335px;
+		line-height: 1.55;
+	}
+	summary {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		width: fit-content;
+		font-weight: 600;
+	}
+	details[open] summary :global(svg) {
+		transform: rotate(180deg);
+	}
+	details p {
+		margin-top: 10px;
+	}
+	ul {
+		grid-area: 1 / 2 / 3;
+	}
+	li + li {
+		border-top: 1px solid var(--line);
+	}
+	.package {
+		display: flex;
+		align-items: center;
+		gap: 22px;
+		padding: 25px 0;
+		transition: color 0.18s;
+	}
+	.package strong {
+		font-size: clamp(22px, 2vw, 30px);
+		font-weight: 670;
+		letter-spacing: -0.03em;
+	}
+	.package span {
+		margin-left: auto;
+		color: var(--pale);
+	}
+	.package :global(svg:last-child),
+	.package:hover,
+	summary:hover {
+		color: var(--cyan);
+	}
+	#downloads:has([value='x86_64']:checked) [data-cpu='aarch64'],
+	#downloads:has([value='aarch64']:checked) [data-cpu='x86_64'] {
+		display: none;
+	}
+	.copy {
+		display: flex;
+		align-items: center;
+		flex-wrap: wrap;
+		gap: 12px;
+		color: var(--pale);
+		margin: -17px 0 0 53px;
+		padding: 6px 0;
+		font-size: 15px;
+	}
+	.copy:hover,
+	.copied {
+		color: var(--cyan);
+	}
+	.copy:not(.copied) :global(svg:last-of-type),
+	.copied :global(svg:first-of-type) {
+		display: none;
+	}
+	@media (max-width: 830px) {
+		#downloads {
+			grid-template-columns: 1fr;
+			max-width: 520px;
+			text-align: center;
+		}
+		fieldset {
+			margin-top: 26px;
+			min-width: 0;
+		}
+		details {
+			margin: 16px auto 0;
+		}
+		summary {
+			margin: auto;
+		}
+		ul {
+			grid-area: auto;
+			margin-top: 33px;
+		}
+		.package {
+			padding: 19px 0;
+			gap: 14px;
+		}
+		.copy {
+			margin: -13px 0 0 45px;
+			font-size: 14px;
+		}
+		label {
+			padding: 10px 16px;
+		}
+	}
+</style>
