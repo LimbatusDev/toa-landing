@@ -387,7 +387,8 @@ const windowsAvailable = downloads.some((pkg) => pkg.os === 'windows');
 		if (selected) {
 			const os =
 				section.dataset.platform ??
-				systems.find((input) => input.checked)!.value;
+				systems.find((input) => input.checked)?.value ??
+				detected;
 			setSelection(url, os);
 			if (url.href !== location.href)
 				history.replaceState(history.state, '', url);
