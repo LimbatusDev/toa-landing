@@ -1,9 +1,11 @@
 ---
 import {
 	ArrowUpRight,
+	BookOpen,
 	Box,
 	ChevronDown,
 	CodeXml,
+	Cpu,
 	Download,
 	FileArchive,
 	HardDriveDownload,
@@ -52,8 +54,7 @@ const fileIcons = new Map([
 	['Fedora', siFedora],
 	['Apple silicon', siApple],
 ]);
-const current = os ? [os] : platforms;
-const managers = [
+const packageManagers = [
 	{
 		key: 'aur',
 		name: 'Arch Linux · AUR',
@@ -85,6 +86,12 @@ const managers = [
 		],
 	},
 ] as const;
+const current = (os ? [os] : platforms).map((id) => ({
+	id,
+	managers: packageManagers
+		.filter(({ key }) => managerSystems[key] === id)
+		.sort((a, b) => Number(!!versions[b.key]) - Number(!!versions[a.key])),
+}));
 const windowsAvailable = downloads.some((pkg) => pkg.os === 'windows');
 ---
 
@@ -116,7 +123,9 @@ const windowsAvailable = downloads.some((pkg) => pkg.os === 'windows');
 		)}
 		{!os && (
 			<fieldset>
-				<legend>{es ? 'Sistema operativo' : 'Operating system'}</legend>
+				<legend class="sr-only">
+					{es ? 'Sistema operativo' : 'Operating system'}
+				</legend>
 				<div class="options systems">
 					{platforms.map((id) => {
 						const icon = osIcons[id];
@@ -193,56 +202,17 @@ const windowsAvailable = downloads.some((pkg) => pkg.os === 'windows');
 				</details>
 			</fieldset>
 		)}
-		{(!os || os === 'macos') && (
-			<p class="note" data-os="macos">
-				{es
-					? 'Para Mac con chip de Apple (ARM64).'
-					: 'For Macs with Apple silicon (ARM64).'}
-			</p>
-		)}
-		{!os &&
-			current.map((id) => (
-				<p data-os={id} class="guide">
-					<a class="text-link" data-platform={id} href={pathFor(lang, id)}>
-						{availableSystems.has(id)
-							? es
-								? `Instalar en ${systems[id]}`
-								: `Install on ${systems[id]}`
-							: es
-								? `Disponibilidad para ${systems[id]}`
-								: `${systems[id]} availability`}{' '}
-						<ArrowUpRight size={18} />
-					</a>
-				</p>
-			))}
-		{!os && (
-			<p class="guides" data-os="linux">
-				{es ? 'Guías: ' : 'Guides: '}
-				<a href={pathFor(lang, 'guides/install-on-ubuntu')}>Ubuntu</a> ·{' '}
-				<a href={pathFor(lang, 'guides/install-on-fedora')}>Fedora</a> ·{' '}
-				<a href={pathFor(lang, 'guides/install-on-arch-linux')}>Arch Linux</a>
-			</p>
-		)}
 		{os && checksums && downloads.some((pkg) => pkg.os === os) && (
-			<p class="guide">
+			<p class="checksums">
 				<a class="text-link" href={checksums}>
 					SHA256SUMS <Download size={18} />
 				</a>
 			</p>
 		)}
-		<a
-			class="text-link source"
-			href={`${repo}/blob/main/docs/development.md#run-from-source`}
-		>
-			<CodeXml size={19} />{' '}
-			{es ? 'Compilar desde el código' : 'Build from source'}{' '}
-			<ArrowUpRight size={17} />
-		</a>
 	</div>
-	{current.map((id) => (
+	{current.map(({ id, managers }) => (
 		<div class="methods" data-os={id}>
-			<Requirements {lang} os={id} />
-			<h3>{es ? 'Descarga directa' : 'Direct downloads'}</h3>
+			<h3 class="sr-only">{es ? 'Descarga directa' : 'Direct downloads'}</h3>
 			{architectures
 				.filter((cpu) => {
 					if (id === 'macos') return cpu.arch === 'aarch64';
@@ -270,12 +240,19 @@ const windowsAvailable = downloads.some((pkg) => pkg.os === 'windows');
 										: format === '.exe'
 											? HardDriveDownload
 											: Box;
-								const label = es && name === 'Installer' ? 'Instalador' : name;
+								const label =
+									es && name === 'Installer'
+										? 'Instalador'
+										: es && name === 'Apple silicon'
+											? 'Chip de Apple'
+											: name;
+								const showFormat =
+									format.slice(1).toLowerCase() !== name.toLowerCase();
 								return (
 									<a
 										class="package"
 										href={`${releaseUrl}/${file}`}
-										aria-label={`${es ? 'Descargar' : 'Download'} ${label} ${format} · ${systems[id]} ${cpu.label}`}
+										aria-label={`${es ? 'Descargar' : 'Download'} ${label}${showFormat ? ` ${format}` : ''} · ${systems[id]} ${cpu.label}`}
 									>
 										{icon ? (
 											<BrandIcon icon={icon} size={29} />
@@ -283,7 +260,7 @@ const windowsAvailable = downloads.some((pkg) => pkg.os === 'windows');
 											<FileIcon size={29} />
 										)}
 										<strong>{label}</strong>
-										<span>{format}</span>
+										{showFormat && <span>{format}</span>}
 										<Download size={21} />
 									</a>
 								);
@@ -312,59 +289,117 @@ const windowsAvailable = downloads.some((pkg) => pkg.os === 'windows');
 				})}
 			{id === 'windows' && windowsAvailable && (
 				<p class="note">
-					{es
-						? 'Las descargas para Windows no están firmadas. '
-						: 'Windows downloads are unsigned. '}
+					{es ? 'Archivos sin firma digital. ' : 'Unsigned files. '}
 					<a href={`${repo}/blob/main/docs/user-guide.md#install-on-windows`}>
-						{es ? 'Cómo verificar la descarga' : 'How to verify a download'}{' '}
+						{es ? 'Cómo verificar la descarga' : 'How to verify your download'}{' '}
 						<ArrowUpRight size={16} />
 					</a>
 				</p>
 			)}
-			<h3>{es ? 'Gestores de paquetes' : 'Package managers'}</h3>
-			{managers
-				.filter(({ key }) => managerSystems[key] === id)
-				.map((manager) => {
-					const { name, url, key, commands } = manager;
-					const icon = 'icon' in manager ? manager.icon : null;
-					const published = versions[key];
-					return (
-						<div class="manager">
-							<a class="package" href={url}>
-								{icon ? (
-									<BrandIcon icon={icon} size={29} />
-								) : (
-									<Terminal size={29} />
+			<div class="extras">
+				<details>
+					<summary>
+						<Terminal size={20} />
+						{es ? 'Desde la terminal' : 'Install via terminal'}
+						<span>
+							{managers
+								.filter(({ key }) => versions[key])
+								.map(({ key, name }) => (key === 'aur' ? 'AUR' : name))
+								.join(' · ')}
+						</span>
+						<ChevronDown size={18} />
+					</summary>
+					{managers.map((manager) => {
+						const { name, url, key, commands } = manager;
+						const icon = 'icon' in manager ? manager.icon : null;
+						const published = versions[key];
+						return (
+							<div class="manager">
+								<a class="package" href={url}>
+									{icon ? (
+										<BrandIcon icon={icon} size={29} />
+									) : (
+										<Terminal size={29} />
+									)}
+									<strong>{name}</strong>
+									<span>
+										{published
+											? `v${published}`
+											: es
+												? 'Pendiente de publicación'
+												: 'Not published yet'}
+									</span>
+									<ArrowUpRight size={21} />
+								</a>
+								{published && version && published !== version && (
+									<p class="hint">
+										{es
+											? `Este gestor aún no ofrece la versión ${version}.`
+											: `This manager doesn’t offer v${version} yet.`}
+									</p>
 								)}
-								<strong>{name}</strong>
-								<span>
-									{published
-										? `v${published}`
-										: es
-											? 'Pendiente de publicación'
-											: 'Not published yet'}
-								</span>
-								<ArrowUpRight size={21} />
-							</a>
-							{published && version && published !== version && (
-								<p class="hint">
-									{es
-										? `Este gestor aún no ofrece la versión ${version}.`
-										: `This manager doesn’t offer v${version} yet.`}
-								</p>
-							)}
-							{published && key === 'aur' && (
-								<p class="hint">
-									{es
-										? 'Elige el comando de tu asistente del AUR.'
-										: 'Choose the command for your AUR helper.'}
-								</p>
-							)}
-							{published &&
-								commands.map((command) => <CopyCommand {lang} {command} />)}
-						</div>
-					);
-				})}
+								{published && key === 'aur' && (
+									<p class="hint">
+										{es
+											? 'Elige el comando de tu asistente del AUR.'
+											: 'Choose the command for your AUR helper.'}
+									</p>
+								)}
+								{published &&
+									commands.map((command) => <CopyCommand {lang} {command} />)}
+							</div>
+						);
+					})}
+					<a
+						class="text-link source"
+						href={`${repo}/blob/main/docs/development.md#run-from-source`}
+					>
+						<CodeXml size={19} />
+						{es ? 'Compilar desde el código' : 'Build from source'}
+						<ArrowUpRight size={16} />
+					</a>
+				</details>
+				<details>
+					<summary>
+						<Cpu size={20} />
+						{es ? 'Requisitos mínimos' : 'System requirements'}
+						<ChevronDown size={18} />
+					</summary>
+					<Requirements {lang} os={id} />
+				</details>
+				{!os &&
+					(id === 'linux' ? (
+						<details>
+							<summary>
+								<BookOpen size={20} />
+								{es ? 'Guías de instalación' : 'Installation guides'}
+								<ChevronDown size={18} />
+							</summary>
+							<div class="guides">
+								<a data-platform={id} href={pathFor(lang, id)}>
+									Linux
+								</a>
+								<a href={pathFor(lang, 'guides/install-on-ubuntu')}>Ubuntu</a>
+								<a href={pathFor(lang, 'guides/install-on-fedora')}>Fedora</a>
+								<a href={pathFor(lang, 'guides/install-on-arch-linux')}>
+									Arch Linux
+								</a>
+							</div>
+						</details>
+					) : (
+						<a class="guide" data-platform={id} href={pathFor(lang, id)}>
+							<BookOpen size={20} />
+							{availableSystems.has(id)
+								? es
+									? 'Guía de instalación'
+									: 'Installation guide'
+								: es
+									? `Disponibilidad para ${systems[id]}`
+									: `${systems[id]} availability`}
+							<ArrowUpRight size={18} />
+						</a>
+					))}
+			</div>
 		</div>
 	))}
 </section>
@@ -389,17 +424,10 @@ const windowsAvailable = downloads.some((pkg) => pkg.os === 'windows');
 		min-width: 0;
 		margin-top: 27px;
 	}
-	legend,
-	h3 {
+	.cpu legend {
 		font-size: 18px;
 		font-weight: 640;
 		margin-bottom: 12px;
-	}
-	h3 {
-		color: var(--pale);
-	}
-	h3:not(:first-child) {
-		margin-top: 32px;
 	}
 	.options {
 		isolation: isolate;
@@ -439,29 +467,36 @@ const windowsAvailable = downloads.some((pkg) => pkg.os === 'windows');
 		outline: 3px solid var(--cream);
 		outline-offset: 3px;
 	}
-	details {
-		margin-top: 17px;
+	.cpu details {
+		margin-top: 12px;
 		color: var(--pale);
 		max-width: 335px;
 		line-height: 1.55;
 	}
-	summary {
+	summary,
+	.guide {
 		display: flex;
 		align-items: center;
+		list-style: none;
+		font-weight: 600;
+		transition: color 180ms;
+	}
+	summary::-webkit-details-marker {
+		display: none;
+	}
+	.cpu summary {
 		gap: 8px;
 		width: fit-content;
-		font-weight: 600;
+		padding-block: 5px;
 	}
-	details[open] summary :global(svg) {
+	details[open] summary :global(svg:last-child) {
 		transform: rotate(180deg);
 	}
-	details p {
+	.cpu p {
 		margin-top: 10px;
 	}
-	.guide,
-	.source {
+	.checksums {
 		margin-top: 28px;
-		font-size: 17px;
 	}
 	.methods {
 		min-width: 0;
@@ -476,21 +511,59 @@ const windowsAvailable = downloads.some((pkg) => pkg.os === 'windows');
 			translate: 0 6px;
 		}
 	}
-	.guides {
+	.extras {
+		margin-top: 22px;
 		color: var(--pale);
-		margin-top: 10px;
+	}
+	.extras summary,
+	.guide {
+		gap: 12px;
+		padding: 14px 0;
+		font-size: 17px;
+	}
+	.extras :global(svg),
+	.package :global(svg) {
+		flex: none;
+	}
+	.extras summary :global(svg:last-child),
+	.guide :global(svg:last-child) {
+		margin-left: auto;
+	}
+	.extras summary span {
+		flex: auto;
+		text-align: right;
+		font-weight: 450;
+		font-size: 15px;
+	}
+	.extras > details[open] {
+		padding-bottom: 16px;
+	}
+	.extras details::details-content {
+		overflow-clip-margin: 8px;
+	}
+	.source {
+		margin: 16px 0 5px;
+		font-size: 16px;
+	}
+	.guides {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 6px 20px;
+		padding-left: 32px;
+		color: var(--cyan);
+		font-weight: 600;
 	}
 	.guides a {
+		padding-block: 5px;
+	}
+	.guides a:hover {
 		text-decoration: underline;
 		text-underline-offset: 3px;
 	}
-	.guides a:hover {
-		color: var(--cyan);
-	}
 	.note {
-		font-size: 17px;
+		font-size: 16px;
 		color: var(--pale);
-		margin-block: 18px;
+		margin-top: 12px;
 		line-height: 1.6;
 	}
 	.note a {
@@ -515,22 +588,38 @@ const windowsAvailable = downloads.some((pkg) => pkg.os === 'windows');
 		transition: color 0.18s;
 	}
 	.package strong {
+		margin-right: auto;
 		font-size: clamp(21px, 1.9vw, 26px);
 		font-weight: 670;
 		letter-spacing: -0.03em;
 	}
+	.manager strong {
+		font-size: 20px;
+	}
 	.package span {
-		margin-left: auto;
 		color: var(--pale);
 		text-align: right;
 		font-size: 15px;
 	}
 	.package :global(svg:last-child),
 	.package:hover,
+	.guide:hover,
+	details[open] summary,
 	summary:hover {
 		color: var(--cyan);
 	}
+	.package :global(.lucide-download) {
+		box-sizing: content-box;
+		padding: 10px;
+		border-radius: 50%;
+		background: #0cb6ff1c;
+		transition:
+			background 180ms,
+			color 180ms;
+	}
 	.package:is(:hover, :focus-visible) :global(.lucide-download) {
+		background: var(--cyan);
+		color: var(--night);
 		animation: download 400ms var(--spring);
 	}
 	@keyframes download {
@@ -572,19 +661,39 @@ const windowsAvailable = downloads.some((pkg) => pkg.os === 'windows');
 			margin-top: 26px;
 			min-width: 0;
 		}
-		details {
-			margin: 16px auto 0;
+		.cpu details {
+			margin-inline: auto;
 		}
-		summary {
+		.cpu summary {
 			margin: auto;
 		}
 		.methods {
-			margin-top: 44px;
+			margin-top: 30px;
 			text-align: left;
 		}
 		.package {
-			padding: 19px 0;
+			padding: 15px 0;
 			gap: 14px;
+		}
+	}
+	@media (min-width: 401px) {
+		.extras summary,
+		.guide {
+			padding-inline: 5px 11px;
+		}
+		.extras summary :global(svg:first-child),
+		.guide :global(svg:first-child) {
+			margin-right: 8px;
+		}
+	}
+	@media (max-width: 400px) {
+		.extras summary,
+		.guide {
+			gap: 9px;
+			font-size: 16px;
+		}
+		.extras summary span {
+			font-size: 14px;
 		}
 	}
 	@media (max-width: 375px) {
