@@ -46,11 +46,7 @@ const repository = 'https://github.com/LimbatusDev/toa-player';
 			<path d="M148 308C162 312 193 310 193 316C193 323 120 326 120 334C120 341 275 338 255 371C243 396 124 420 141 500" />
 			<path d="M245 351C278 361 282 376 235 403C190 430 166 458 202 500" />
 		</svg>
-		<button
-			class="frog"
-			aria-label="Make the frog jump"
-			title="Make the frog jump"
-		>
+		<button class="frog" aria-label="Make the frog jump">
 			<img
 				width="40"
 				height="32"
@@ -76,11 +72,11 @@ const repository = 'https://github.com/LimbatusDev/toa-player';
 	const frog = document.querySelector<HTMLButtonElement>('.frog')!;
 	frog.addEventListener('click', () => {
 		const onWater = frog.classList.toggle('on-water');
+		frog.classList.toggle('returning', !onWater);
 		const description = onWater
 			? 'Send the frog back to the palms'
 			: 'Make the frog jump';
 		frog.setAttribute('aria-label', description);
-		frog.title = description;
 	});
 </script>
 <style>
@@ -163,33 +159,45 @@ const repository = 'https://github.com/LimbatusDev/toa-player';
 	}
 	.frog {
 		position: absolute;
-		left: 17%;
-		bottom: 16%;
+		left: 14.5%;
+		top: 78.25%;
+		translate: -50% -50%;
 		width: 14%;
 		min-width: 44px;
 		aspect-ratio: 1;
 		display: grid;
 		place-items: center;
+		cursor: default;
 		transition:
 			left 0.65s ease-in-out,
-			bottom 0.65s ease-in-out;
+			top 0.65s ease-in-out;
 		border-radius: 50%;
 	}
 	.frog img {
 		width: 84%;
 		z-index: 1;
-		transition: scale 0.22s;
-		animation: return 0.65s;
-	}
-	.frog:hover img {
-		scale: 1.12;
+		scale: 0.36;
+		opacity: 0.3;
+		clip-path: inset(0 0 60%);
+		transition:
+			scale 0.22s 0.43s,
+			opacity 0.22s 0.43s,
+			clip-path 0.22s 0.43s;
 	}
 	.on-water {
-		left: 49%;
-		bottom: 6%;
+		left: 56%;
+		top: 87%;
+		cursor: pointer;
 	}
 	.on-water img {
+		scale: 1;
+		opacity: 1;
+		clip-path: inset(0);
+		transition-delay: 0s;
 		animation: jump 0.65s;
+	}
+	.returning img {
+		animation: return 0.65s;
 	}
 	@keyframes jump {
 		50% {
@@ -201,7 +209,6 @@ const repository = 'https://github.com/LimbatusDev/toa-player';
 			transform: translateY(-150%) rotate(-15deg);
 		}
 	}
-	.on-water::before,
 	.on-water::after {
 		content: '';
 		position: absolute;
@@ -209,12 +216,7 @@ const repository = 'https://github.com/LimbatusDev/toa-player';
 		height: 27%;
 		border-radius: 50%;
 		bottom: 9%;
-		background: #039b91;
-		border: 2px solid #074c7c;
-	}
-	.on-water::after {
-		border-color: white;
-		background: none;
+		border: 2px solid white;
 		opacity: 0;
 		animation: ripple 1.6s 0.62s ease-out;
 	}

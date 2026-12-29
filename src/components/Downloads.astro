@@ -19,19 +19,34 @@ import {
 	siLinux,
 	siUbuntu,
 } from 'simple-icons';
-import { installation, repo } from '../lib/release';
+import { aurUrl, installation, repo } from '../lib/release';
 import BrandIcon from './BrandIcon.astro';
 
-const { version, files, homebrew, winget, scoop } = await installation;
+const { version, files, aur, homebrew, winget, scoop } = await installation;
 const releases = `${repo}/releases`;
 const architectures = [
 	{ label: 'Intel / AMD 64-bit', arch: 'x86_64', deb: 'amd64', windows: 'x64' },
 	{ label: 'ARM64', arch: 'aarch64', deb: 'arm64', windows: 'arm64' },
 ];
+type CPU = (typeof architectures)[number];
 const platforms = [
-	{ id: 'linux', label: 'Linux', icon: siLinux },
-	{ id: 'macos', label: 'macOS', icon: siApple },
-	{ id: 'windows', label: 'Windows' },
+	{
+		id: 'linux',
+		label: 'Linux',
+		icon: siLinux,
+		formats: 'Linux packages for this processor',
+	},
+	{
+		id: 'macos',
+		label: 'macOS',
+		icon: siApple,
+		formats: 'an Apple silicon disk image (.dmg)',
+	},
+	{
+		id: 'windows',
+		label: 'Windows',
+		formats: 'a Windows installer (.exe) or ZIP archive',
+	},
 ];
 const downloads = [
 	{
@@ -39,24 +54,21 @@ const downloads = [
 		name: 'Ubuntu',
 		format: '.deb',
 		icon: siUbuntu,
-		filename: (cpu: (typeof architectures)[number]) =>
-			`toa_${version}_${cpu.deb}.deb`,
+		filename: (cpu: CPU) => `toa_${version}_${cpu.deb}.deb`,
 	},
 	{
 		os: 'linux',
 		name: 'Fedora',
 		format: '.rpm',
 		icon: siFedora,
-		filename: (cpu: (typeof architectures)[number]) =>
-			`toa-${version}-1.${cpu.arch}.rpm`,
+		filename: (cpu: CPU) => `toa-${version}-1.${cpu.arch}.rpm`,
 	},
 	{
 		os: 'linux',
 		name: 'AppImage',
 		format: '.AppImage',
 		symbol: Box,
-		filename: (cpu: (typeof architectures)[number]) =>
-			`Toa-${version}-${cpu.arch}.AppImage`,
+		filename: (cpu: CPU) => `Toa-${version}-${cpu.arch}.AppImage`,
 	},
 	{
 		os: 'macos',
@@ -70,16 +82,14 @@ const downloads = [
 		name: 'Installer',
 		format: '.exe',
 		symbol: HardDriveDownload,
-		filename: (cpu: (typeof architectures)[number]) =>
-			`Toa-${version}-windows-${cpu.windows}-setup.exe`,
+		filename: (cpu: CPU) => `Toa-${version}-windows-${cpu.windows}-setup.exe`,
 	},
 	{
 		os: 'windows',
 		name: 'ZIP archive',
 		format: '.zip',
 		symbol: FileArchive,
-		filename: (cpu: (typeof architectures)[number]) =>
-			`Toa-${version}-windows-${cpu.windows}.zip`,
+		filename: (cpu: CPU) => `Toa-${version}-windows-${cpu.windows}.zip`,
 	},
 ];
 const managers = [
@@ -87,8 +97,12 @@ const managers = [
 		os: 'linux',
 		name: 'Arch Linux · AUR',
 		icon: siArchlinux,
-		url: 'https://aur.archlinux.org/packages/toa-player-bin',
-		status: 'available',
+		url:
+			aur === 'available'
+				? aurUrl
+				: `${repo}/blob/main/docs/user-guide.md#arch-linux`,
+		status: aur,
+		hint: 'Choose the command for your AUR helper.',
 		commands: ['yay -S toa-player-bin', 'paru -S toa-player-bin'],
 	},
 	{
@@ -203,7 +217,7 @@ const windowsAvailable = downloads.some(
 			<CodeXml size={19} /> Build from source <ArrowUpRight size={17} />
 		</a>
 	</div>
-	{platforms.map(({ id, label }) => (
+	{platforms.map(({ id, label, formats }) => (
 		<div class="methods" data-os={id}>
 			<h3>Direct downloads</h3>
 			{architectures
@@ -215,7 +229,7 @@ const windowsAvailable = downloads.some(
 					return (
 						<div data-cpu={id === 'macos' ? undefined : cpu.arch}>
 							{available.map(
-								({ name, format, icon, symbol: Symbol = Box, filename }) => (
+								({ name, format, icon, symbol: FileIcon = Box, filename }) => (
 									<a
 										class="package"
 										href={`${releases}/download/v${version}/${filename(cpu)}`}
@@ -224,7 +238,7 @@ const windowsAvailable = downloads.some(
 										{icon ? (
 											<BrandIcon icon={icon} size={29} />
 										) : (
-											<Symbol size={29} />
+											<FileIcon size={29} />
 										)}
 										<strong>{name}</strong>
 										<span>{format}</span>
@@ -234,12 +248,11 @@ const windowsAvailable = downloads.some(
 							)}
 							{!available.length && (
 								<p class="note">
-									{id === 'macos'
-										? 'The Apple silicon disk image (.dmg)'
-										: id === 'windows'
-											? 'The Windows installer (.exe) and ZIP archive'
-											: 'Linux packages for this processor'}
-									{id === 'macos' ? ' is' : ' are'} unavailable in v{version}.{' '}
+									Toa v{version} doesn’t include {formats}
+									{id === 'windows' && windowsAvailable
+										? ` for ${cpu.label}`
+										: ''}
+									.{' '}
 									<a href={releases}>
 										Check all releases <ArrowUpRight size={16} />
 									</a>
@@ -256,10 +269,10 @@ const windowsAvailable = downloads.some(
 					</a>
 				</p>
 			)}
-			<h3>Install with a package manager</h3>
+			<h3>Package managers</h3>
 			{managers
 				.filter((manager) => manager.os === id)
-				.map(({ name, icon, url, status, commands }) => (
+				.map(({ name, icon, url, status, commands, hint }) => (
 					<div class="manager">
 						<a class="package" href={url}>
 							{icon ? (
@@ -277,6 +290,7 @@ const windowsAvailable = downloads.some(
 							</span>
 							<ArrowUpRight size={21} />
 						</a>
+						{status === 'available' && hint && <p class="hint">{hint}</p>}
 						{status === 'available' &&
 							commands.map((command) => (
 								<button
@@ -457,6 +471,11 @@ const windowsAvailable = downloads.some(
 	#downloads:has([value='aarch64']:checked) [data-cpu='x86_64'] {
 		display: none;
 	}
+	.hint {
+		margin-left: 45px;
+		color: var(--pale);
+		font-size: 15px;
+	}
 	.copy {
 		display: flex;
 		align-items: center;
@@ -500,6 +519,8 @@ const windowsAvailable = downloads.some(
 		label {
 			padding: 10px 12px;
 		}
+	}
+	@media (max-width: 375px), (830px < width < 880px) {
 		.systems :global(svg) {
 			display: none;
 		}

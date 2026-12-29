@@ -1,4 +1,5 @@
 export const repo = 'https://github.com/LimbatusDev/toa-player';
+export const aurUrl = 'https://aur.archlinux.org/packages/toa-player-bin';
 
 // Keep verified links usable when GitHub is unreachable or rate-limits the build.
 const fallback = {
@@ -54,6 +55,7 @@ async function publication(url: string) {
 // Resolve once in Astro, without contacting package registries from the browser.
 export const installation = Promise.all([
   latestRelease(),
+  publication(aurUrl),
   publication(
     'https://raw.githubusercontent.com/ragnarok22/homebrew-tap/main/Casks/toa.rb',
   ),
@@ -63,8 +65,9 @@ export const installation = Promise.all([
   publication(
     'https://api.github.com/repos/microsoft/winget-pkgs/contents/manifests/l/Limbatus/Toa',
   ),
-]).then(([release, homebrew, scoop, winget]) => ({
+]).then(([release, aur, homebrew, scoop, winget]) => ({
   ...release,
+  aur,
   homebrew,
   scoop,
   winget,
