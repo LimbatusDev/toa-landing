@@ -7,12 +7,37 @@ import DemoPlayer from '../components/demo-player.tsx';
 import Features from '../components/features.astro';
 import Downloads from '../components/downloads.astro';
 import Community from '../components/community.astro';
+import { installation, repo } from '../lib/release';
 
 const title = 'Toa — Desktop Music and Podcast Player';
 const description =
 	'Play your local music, build playlists, and download podcasts with Toa, an open-source desktop player. Listen offline without an account.';
 const previewImage = new URL('/social-preview.png', Astro.site);
 const previewAlt = 'Toa — Let the music flow.';
+
+const { version } = await installation;
+const softwareApplication = {
+	'@context': 'https://schema.org',
+	'@type': 'SoftwareApplication',
+	name: 'Toa',
+	description,
+	url: Astro.site,
+	image: previewImage,
+	screenshot: new URL('/player.webp', Astro.site),
+	applicationCategory: 'MultimediaApplication',
+	operatingSystem: ['Linux', 'macOS', 'Windows'],
+	softwareVersion: version,
+	downloadUrl: new URL('#downloads', Astro.site),
+	isAccessibleForFree: true,
+	offers: { '@type': 'Offer', price: 0 },
+	author: {
+		'@type': 'Organization',
+		name: 'Limbatus',
+		url: 'https://limbatus.com',
+	},
+	license: `${repo}/blob/main/LICENSE`,
+	sameAs: repo,
+};
 ---
 
 <html lang="en">
@@ -22,7 +47,12 @@ const previewAlt = 'Toa — Let the music flow.';
 		<title>{title}</title>
 		<meta name="description" content={description} />
 		<link rel="canonical" href={Astro.site} />
-
+		<link rel="sitemap" href="/sitemap-index.xml" />
+		<script
+			is:inline
+			type="application/ld+json"
+			set:html={JSON.stringify(softwareApplication).replaceAll('<', '\\u003c')}
+		/>
 		<meta name="application-name" content="Toa" />
 		<meta name="theme-color" content="#070B40" />
 		<link
