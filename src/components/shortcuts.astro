@@ -1,0 +1,180 @@
+---
+import type { Lang } from '../lib/pages';
+
+interface Props {
+	lang: Lang;
+}
+const es = Astro.props.lang === 'es';
+// docs/user-guide.md#keyboard-shortcuts in the desktop repository.
+const groups = [
+	{
+		title: es ? 'Reproducción' : 'Playback',
+		rows: [
+			[es ? 'Reproducir o pausar' : 'Play or pause', es ? 'Espacio' : 'Space'],
+			[
+				es
+					? 'Retroceder o avanzar 5 segundos'
+					: 'Seek back or forward 5 seconds',
+				'←',
+				'→',
+			],
+			[
+				es ? 'Canción anterior o siguiente' : 'Previous or next song',
+				'Ctrl+←',
+				'Ctrl+→',
+			],
+			[es ? 'Subir o bajar el volumen' : 'Raise or lower volume', '↑', '↓'],
+			[es ? 'Silenciar o activar el sonido' : 'Mute or unmute', 'M'],
+		],
+	},
+	{
+		title: es ? 'Biblioteca y ventanas' : 'Library and windows',
+		rows: [
+			[es ? 'Buscar' : 'Focus search', 'Ctrl+F'],
+			[es ? 'Abrir archivos' : 'Open files', 'Ctrl+O'],
+			[es ? 'Abrir una carpeta' : 'Open a folder', 'Ctrl+Shift+O'],
+			[es ? 'Mostrar la letra' : 'Show lyrics', 'Ctrl+L'],
+			[es ? 'Alternar el modo mini' : 'Toggle mini player', 'Ctrl+Shift+M'],
+			[es ? 'Abrir los ajustes' : 'Open settings', 'Ctrl+,'],
+		],
+	},
+	{
+		title: es ? 'Navegación' : 'Navigation',
+		rows: [
+			[
+				es ? 'Control siguiente o anterior' : 'Next or previous control',
+				'Tab',
+				'Shift+Tab',
+			],
+			[
+				es ? 'Activar el botón seleccionado' : 'Activate the focused button',
+				'Enter',
+			],
+			[
+				es
+					? 'Cerrar un menú, quitar la selección o volver'
+					: 'Close a menu, clear a selection or go back',
+				'Esc',
+			],
+		],
+	},
+];
+---
+
+<div class="shortcuts">
+	<fieldset>
+		<legend class="sr-only">
+			{es ? 'Sistema operativo' : 'Operating system'}
+		</legend>
+		<label>
+			<input type="radio" class="sr-only" name="keyboard" value="pc" checked />
+			Linux / Windows
+		</label>
+		<label>
+			<input type="radio" class="sr-only" name="keyboard" value="macos" />
+			macOS
+		</label>
+	</fieldset>
+	{groups.map(({ title, rows }) => (
+		<section>
+			<h2>{title}</h2>
+			<dl>
+				{rows.map(([action, ...shortcuts]) => (
+					<div class="row">
+						<dt>{action}</dt>
+						<dd>
+							{shortcuts.map((shortcut, i) => (
+								<>
+									{i > 0 && <span>/</span>}
+									<kbd>
+										{shortcut.split('+').map((key) =>
+											key === 'Ctrl' ? (
+												<>
+													<kbd class="pc">Ctrl</kbd>
+													<kbd
+														class="mac"
+														aria-label={es ? 'Comando' : 'Command'}
+													>
+														⌘
+													</kbd>
+												</>
+											) : (
+												<kbd>{key}</kbd>
+											),
+										)}
+									</kbd>
+								</>
+							))}
+						</dd>
+					</div>
+				))}
+			</dl>
+		</section>
+	))}
+</div>
+
+<style>
+	fieldset {
+		display: inline-flex;
+		padding: 5px;
+		background: #1a2160;
+		border-radius: 40px;
+	}
+	label {
+		padding: 10px 16px;
+		font-weight: 700;
+		border-radius: 32px;
+		cursor: pointer;
+		color: var(--pale);
+	}
+	label:has(:checked) {
+		color: var(--night);
+		background: var(--cyan);
+	}
+	label:has(:focus-visible) {
+		outline: 2px solid var(--cream);
+	}
+	.shortcuts:has([value='macos']:checked) .pc,
+	.shortcuts:has([value='pc']:checked) .mac {
+		display: none;
+	}
+	h2 {
+		margin: 36px 0 14px;
+	}
+	.row,
+	dd,
+	kbd {
+		display: flex;
+		align-items: center;
+		gap: 5px;
+	}
+	.row {
+		border-bottom: 1px solid var(--line);
+		justify-content: space-between;
+		gap: 12px;
+		padding-block: 13px;
+		font-size: 17px;
+		line-height: 1.4;
+		color: var(--pale);
+	}
+	kbd kbd {
+		justify-content: center;
+		min-width: 30px;
+		padding: 4px 7px;
+		border: 1px solid var(--line);
+		box-shadow: 0 2px var(--line);
+		border-radius: 7px;
+		background: #16205a;
+		color: var(--cream);
+		font:
+			650 15px/1.3 'Figtree Variable',
+			sans-serif;
+	}
+	@media (max-width: 520px) {
+		.row {
+			flex-direction: column;
+			align-items: start;
+			gap: 8px;
+		}
+	}
+</style>

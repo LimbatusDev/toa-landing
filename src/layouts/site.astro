@@ -128,6 +128,12 @@ const structuredData = JSON.stringify({
 			content={missing ? 'noindex' : 'max-image-preview:large'}
 		/>
 		<link rel="sitemap" href="/sitemap-index.xml" />
+		<link
+			rel="alternate"
+			type="application/rss+xml"
+			title={es ? 'Novedades de Toa' : 'Toa changelog'}
+			href={`${pathFor(lang, 'changelog')}rss.xml`}
+		/>
 		{!missing && (
 			<>
 				<link rel="canonical" href={canonical} />
@@ -223,5 +229,8 @@ const structuredData = JSON.stringify({
 			<slot />
 		</main>
 		<Footer {lang} localFaq={!slug || !!os} />
+		<script>
+			import '../lib/download-links';
+		</script>
 	</body>
 </html>

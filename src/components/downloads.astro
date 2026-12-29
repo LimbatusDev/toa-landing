@@ -23,6 +23,7 @@ import {
 	aurUrl,
 	checksums,
 	downloads,
+	history,
 	managers as versions,
 	managerSystems,
 	platforms,
@@ -35,6 +36,8 @@ import {
 import { pathFor, type Lang } from '../lib/pages';
 import BrandIcon from './brand-icon.astro';
 import CopyCommand from './copy-command.astro';
+import UpgradeNotice from './upgrade-notice.astro';
+import Requirements from './requirements.astro';
 
 interface Props {
 	lang: Lang;
@@ -91,6 +94,7 @@ const windowsAvailable = downloads.some((pkg) => pkg.os === 'windows');
 	data-platform={os}
 	aria-labelledby="download-title"
 >
+	<UpgradeNotice {lang} entry={history[0]} />
 	<div class="choices">
 		<h2 id="download-title">
 			{os && !availableSystems.has(os) ? (
@@ -235,6 +239,7 @@ const windowsAvailable = downloads.some((pkg) => pkg.os === 'windows');
 	</div>
 	{current.map((id) => (
 		<div class="methods" data-os={id}>
+			<Requirements {lang} os={id} />
 			<h3>{es ? 'Descarga directa' : 'Direct downloads'}</h3>
 			{architectures
 				.filter((cpu) => {
@@ -357,85 +362,6 @@ const windowsAvailable = downloads.some((pkg) => pkg.os === 'windows');
 		</div>
 	))}
 </section>
-<script>
-	import { moveSelection } from '../lib/selection';
-
-	const section = document.querySelector<HTMLElement>('#downloads')!;
-	const systems = Array.from(
-		section.querySelectorAll<HTMLInputElement>('input[name=os]'),
-	);
-	const processors = Array.from(
-		section.querySelectorAll<HTMLInputElement>('input[name=cpu]'),
-	);
-	const detected = navigator.userAgent.includes('Windows')
-		? 'windows'
-		: /Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints === 0
-			? 'macos'
-			: 'linux';
-
-	function syncUrls(selected: boolean) {
-		const arch = processors.find((input) => input.checked)?.value;
-		function setSelection(url: URL, os: string) {
-			if (selected) url.searchParams.set('os', os);
-			else url.searchParams.delete('os');
-			if (selected && arch && os !== 'macos')
-				url.searchParams.set('arch', arch);
-			else url.searchParams.delete('arch');
-		}
-
-		const url = new URL(location.href);
-		if (selected) {
-			const os =
-				section.dataset.platform ??
-				systems.find((input) => input.checked)?.value ??
-				detected;
-			setSelection(url, os);
-			if (url.href !== location.href)
-				history.replaceState(history.state, '', url);
-		}
-		for (const link of document.querySelectorAll<HTMLAnchorElement>(
-			'a.language, #main-navigation a',
-		)) {
-			if (
-				(link.hreflang || link.pathname === url.pathname) &&
-				link.search !== url.search
-			)
-				link.search = url.search;
-		}
-		for (const link of document.querySelectorAll<HTMLAnchorElement>(
-			'a[data-platform]',
-		)) {
-			const target = new URL(link.href);
-			setSelection(target, link.dataset.platform!);
-			if (link.search !== target.search) link.search = target.search;
-		}
-	}
-
-	function restoreSelection() {
-		const params = new URLSearchParams(location.search);
-		const system =
-			systems.find((input) => input.value === params.get('os')) ??
-			systems.find((input) => input.value === detected);
-		const processor =
-			processors.find((input) => input.value === params.get('arch')) ??
-			processors.find((input) => input.defaultChecked);
-		if (system) system.checked = true;
-		if (processor) processor.checked = true;
-		syncUrls(params.has('os') || params.has('arch'));
-	}
-
-	restoreSelection();
-	window.addEventListener('popstate', restoreSelection);
-	for (const group of section.querySelectorAll('.options')) {
-		let active = group.querySelector('input:checked')!.closest('label')!;
-		group.addEventListener('change', (event) => {
-			const next = (event.target as HTMLInputElement).closest('label')!;
-			moveSelection(active, next);
-			active = next;
-			syncUrls(true);
-		});
-	}
-</script>
 <style>
 	#downloads {
 		display: grid;

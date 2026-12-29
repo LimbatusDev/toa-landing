@@ -55,19 +55,31 @@ const registries = {
   },
 };
 
-function validateRelease(release) {
-  const version = release.tag_name.slice(1);
-  if (
-    release.tag_name !== `v${version}` ||
-    !semver.test(version) ||
-    !Number.isFinite(Date.parse(release.published_at)) ||
-    release.draft ||
-    release.prerelease
-  ) {
-    throw new Error(
-      'Invalid or unpublished Toa release; keeping previous snapshot',
-    );
+async function publishedReleases() {
+  const published = [];
+  for (let page = 1; ; page++) {
+    const response = await request(`${releases}?per_page=100&page=${page}`);
+    for (const release of await response.json()) {
+      if (
+        !release.draft &&
+        !release.prerelease &&
+        /^v\d+\.\d+\.\d+$/.test(release.tag_name) &&
+        Number.isFinite(Date.parse(release.published_at))
+      ) {
+        published.push(release);
+      }
+    }
+    if (!response.headers.get('link')?.includes('rel="next"')) break;
   }
+  return published.sort(
+    (a, b) =>
+      Date.parse(b.published_at) - Date.parse(a.published_at) ||
+      b.tag_name.localeCompare(a.tag_name, 'en', { numeric: true }),
+  );
+}
+
+function validateDownloads(release) {
+  const version = release.tag_name.slice(1);
   const files = new Set(
     release.assets
       .filter(({ state, size }) => state === 'uploaded' && size > 0)
@@ -86,31 +98,36 @@ function validateRelease(release) {
   return { version, files: [...files].sort() };
 }
 
-function notesFor(release) {
-  return (release.body ?? '').replaceAll('\r\n', '\n').trim();
-}
-
-async function backfillNotes(entry) {
-  if (entry.notes !== undefined) return entry;
-  const response = await request(`${releases}/tags/v${entry.version}`, true);
-  return response
-    ? { ...entry, notes: notesFor(await response.json()) }
-    : entry;
-}
-
 export async function refresh(previous) {
-  const response = await request(`${releases}/latest`);
-  const release = await response.json();
-  const { version, files } = validateRelease(release);
-  const older = previous.history.filter((entry) => entry.version !== version);
-  const history = [
-    {
-      version,
-      date: release.published_at.slice(0, 10),
-      notes: notesFor(release),
-    },
-    ...(await Promise.all(older.map(backfillNotes))),
-  ];
+  const published = await publishedReleases();
+  const latest = published[0];
+  if (
+    !latest ||
+    Date.parse(latest.published_at) < Date.parse(previous.history[0]?.date)
+  ) {
+    throw new Error(
+      'Invalid or unpublished Toa release; keeping previous snapshot',
+    );
+  }
+  // Older releases may predate platforms in the current package lineup.
+  const { version, files } = validateDownloads(latest);
+  const entries = new Map();
+  for (const release of published) {
+    const tag = release.tag_name.slice(1);
+    if (!entries.has(tag)) {
+      entries.set(tag, {
+        version: tag,
+        date: release.published_at,
+        notes: (release.body ?? '').replaceAll('\r\n', '\n').trim(),
+      });
+    }
+  }
+  for (const entry of previous.history) {
+    if (!entries.has(entry.version)) entries.set(entry.version, entry);
+  }
+  const history = [...entries.values()].sort(
+    (a, b) => Date.parse(b.date) - Date.parse(a.date),
+  );
 
   // Keep the last confirmed value for each registry independently on outages.
   const managers = { ...previous.managers };

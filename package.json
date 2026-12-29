@@ -19,11 +19,13 @@
   },
   "dependencies": {
     "@astrojs/react": "^7.1.11",
+    "@astrojs/rss": "^4.0.20",
     "@astrojs/sitemap": "^3.7.8",
     "@fontsource-variable/figtree": "^6.0.0",
     "@fontsource/yellowtail": "^6.0.0",
     "@tailwindcss/vite": "^4.3.5",
     "astro": "^7.5.4",
+    "fflate": "^0.8.4",
     "lucide-react": "^1.96.0",
     "markdown-it": "^15.2.2",
     "motion": "^15.0.3",

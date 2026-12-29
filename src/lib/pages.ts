@@ -281,6 +281,20 @@ export function pages(lang: Lang) {
       description,
     })),
     {
+      slug: 'shortcuts',
+      title: es ? 'Atajos de teclado de Toa' : 'Toa keyboard shortcuts',
+      description: es
+        ? 'Controla la reproducción, abre archivos y recorre tu biblioteca con el teclado. Los atajos de reproducción funcionan fuera de los campos de texto.'
+        : 'Control playback, open files and navigate your library with the keyboard. Playback shortcuts work outside text fields.',
+    },
+    {
+      slug: 'press',
+      title: es ? 'Kit de prensa de Toa' : 'Toa press kit',
+      description: es
+        ? 'Descarga los logotipos oficiales, capturas de pantalla y una descripción de Toa para artículos y reseñas.'
+        : 'Download official logos, app screenshots and a description of Toa for articles and reviews.',
+    },
+    {
       slug: 'changelog',
       title: es ? 'Novedades de Toa' : 'Toa changelog',
       description: es

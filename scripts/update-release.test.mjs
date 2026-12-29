@@ -17,7 +17,7 @@ const previous = {
 
 const files = ['SHA256SUMS', ...packagesFor('1.1.0').map(({ file }) => file)];
 
-function mockDistribution(t, filenames = files) {
+function mockDistribution(t, filenames = files, older = []) {
   const { Response } = globalThis;
   const release = {
     tag_name: 'v1.1.0',
@@ -26,9 +26,12 @@ function mockDistribution(t, filenames = files) {
     assets: filenames.map((name) => ({ name, state: 'uploaded', size: 100 })),
   };
   t.mock.method(globalThis, 'fetch', async (url) => {
-    if (url.endsWith('/releases/latest')) return Response.json(release);
-    if (url.endsWith('/releases/tags/v1.0.0'))
-      return Response.json({ body: 'First release.' });
+    if (url.endsWith('/releases?per_page=100&page=1'))
+      return Response.json([release], {
+        headers: { Link: `<${url.slice(0, -1)}2>; rel="next"` },
+      });
+    if (url.endsWith('/releases?per_page=100&page=2'))
+      return Response.json(older);
     if (url.includes('aur.archlinux.org'))
       return new Response(null, { status: 503 });
     if (url.endsWith('.rb')) return new Response('  version "1.1.0"');
@@ -53,24 +56,58 @@ test('preserves the last verified channel through an outage while others publish
 });
 
 test('saves GitHub notes, backfills older entries and updates a tag in place', async (t) => {
-  const release = mockDistribution(t);
+  const first = {
+    tag_name: 'v1.0.0',
+    published_at: '2026-01-01T10:00:00Z',
+    body: 'First release.',
+  };
+  const release = mockDistribution(t, files, [first]);
   const next = await refresh(previous);
   assert.deepEqual(next.history, [
     {
       version: '1.1.0',
-      date: '2026-01-02',
+      date: '2026-01-02T12:00:00Z',
       notes: 'New release.\n\n- **Faster** playback.',
     },
-    { ...previous.history[0], notes: 'First release.' },
+    { version: '1.0.0', date: first.published_at, notes: 'First release.' },
   ]);
   release.body = 'Updated notes.';
+  first.body = 'Edited history.';
   const updated = await refresh(next);
   assert.deepEqual(updated.history, [
     { ...next.history[0], notes: 'Updated notes.' },
-    next.history[1],
+    { ...next.history[1], notes: 'Edited history.' },
   ]);
   release.body = null;
   assert.equal((await refresh(updated)).history[0].notes, '');
+});
+
+test('includes skipped stable releases once in publication order across pages', async (t) => {
+  const intermediate = {
+    tag_name: 'v1.0.1',
+    published_at: '2026-01-02T08:00:00Z',
+    body: 'Intermediate release.',
+  };
+  mockDistribution(t, files, [
+    { ...intermediate, tag_name: 'v2.0.0', draft: true },
+    { ...intermediate, tag_name: 'v1.2.0', prerelease: true },
+    { ...intermediate, tag_name: 'nightly' },
+    intermediate,
+    {
+      ...intermediate,
+      tag_name: 'v1.0.2',
+      published_at: '2026-01-02T09:00:00Z',
+    },
+    intermediate,
+  ]);
+  const next = await refresh(previous);
+  assert.equal(next.version, '1.1.0');
+  assert.deepEqual(
+    next.history.map(({ version }) => version),
+    ['1.1.0', '1.0.2', '1.0.1', '1.0.0'],
+  );
+  assert.equal(next.history[2].notes, intermediate.body);
+  assert.deepEqual(next.history.at(-1), previous.history[0]);
 });
 
 test('a single valid DEB cannot replace a complete Linux release', async (t) => {
@@ -113,4 +150,16 @@ test('only published stable releases with a valid date can enter the changelog',
   release.prerelease = false;
   release.published_at = 'invalid';
   await assert.rejects(refresh(previous), /Invalid or unpublished/);
+});
+
+test('a stale listing cannot roll back a release from the same day', async (t) => {
+  mockDistribution(t);
+  await assert.rejects(
+    refresh({
+      ...previous,
+      version: '1.1.1',
+      history: [{ version: '1.1.1', date: '2026-01-02T16:00:00Z' }],
+    }),
+    /keeping previous snapshot/,
+  );
 });

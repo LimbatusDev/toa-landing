@@ -2,21 +2,33 @@
 import { ChevronDown } from 'lucide-react';
 import MarkdownIt from 'markdown-it';
 import type { Lang } from '../lib/pages';
+import { releaseSummary, type Release } from '../lib/release-notes';
+import UpgradeNotice from './upgrade-notice.astro';
 
 interface Props {
 	lang: Lang;
-	notes: string;
+	entry: Release;
 }
-const { lang, notes } = Astro.props;
+const { lang, entry } = Astro.props;
 // Release bodies come from GitHub. Escape raw HTML and avoid loading remote images.
 const markdown = new MarkdownIt({ html: false }).disable('image');
-const html = markdown.render(notes).trim();
+const html = markdown.render(entry.notes).trim();
 // Keep the opening paragraph visible without splitting Markdown lists or code blocks.
-const end = html.startsWith('<p>') ? html.indexOf('</p>') + 4 : html.length;
+const end =
+	lang === 'es'
+		? 0
+		: html.startsWith('<p>')
+			? html.indexOf('</p>') + 4
+			: html.length;
 ---
 
 <div class="notes">
-	<div lang="en" set:html={html.slice(0, end)} />
+	{lang === 'es' ? (
+		<p>{releaseSummary(entry, lang)}</p>
+	) : (
+		<div lang="en" set:html={html.slice(0, end)} />
+	)}
+	<UpgradeNotice {lang} {entry} />
 	{end < html.length && (
 		<details>
 			<summary>

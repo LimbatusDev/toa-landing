@@ -1,0 +1,74 @@
+---
+import type { Lang } from '../lib/pages';
+import type { System } from '../lib/release';
+
+interface Props {
+	lang: Lang;
+	os: System;
+}
+const { lang, os } = Astro.props;
+const es = lang === 'es';
+// v0.1.1: DEB control + Linux CI, Inno Setup MinVersion, Mach-O minos.
+// Approximate installed sizes from the extracted DEB, ZIP and app bundle.
+const requirements = {
+	linux: {
+		system: es
+			? 'DEB: glibc 2.39 o posterior. Probado en Ubuntu 24.04 y Fedora 44 (RPM).'
+			: 'DEB: glibc 2.39 or later. Tested on Ubuntu 24.04 and Fedora 44 (RPM).',
+		cpu: 'x86_64 (Intel / AMD) · ARM64',
+		size: '86–89 MB (DEB)',
+	},
+	windows: {
+		system: es ? 'Windows 10 o posterior' : 'Windows 10 or later',
+		cpu: 'x64 (Intel / AMD) · ARM64',
+		size: '48–55 MB',
+	},
+	macos: {
+		system: es ? 'macOS 11 o posterior' : 'macOS 11 or later',
+		cpu: es ? 'Chip de Apple (ARM64)' : 'Apple silicon (ARM64)',
+		size: '60 MB',
+	},
+}[os];
+---
+
+<section>
+	<h3>{es ? 'Requisitos mínimos' : 'Minimum requirements'}</h3>
+	<dl>
+		<dt>{es ? 'Sistema' : 'System'}</dt>
+		<dd>{requirements.system}</dd>
+		<dt>{es ? 'Procesador' : 'Processor'}</dt>
+		<dd>{requirements.cpu}</dd>
+		<dt>{es ? 'Espacio' : 'Disk space'}</dt>
+		<dd>≈ {requirements.size}</dd>
+	</dl>
+	<p>
+		{es
+			? 'Solo la aplicación. Reserva espacio adicional para tu biblioteca y tus descargas.'
+			: 'App only. Allow extra space for your library and downloads.'}
+	</p>
+</section>
+
+<style>
+	section {
+		line-height: 1.45;
+	}
+	h3 {
+		font-size: 18px;
+		font-weight: 640;
+		color: var(--pale);
+		margin-bottom: 12px;
+	}
+	dl {
+		display: grid;
+		grid-template-columns: auto 1fr;
+		gap: 6px 18px;
+	}
+	dt,
+	p {
+		color: var(--pale);
+	}
+	p {
+		font-size: 15px;
+		margin-top: 9px;
+	}
+</style>

@@ -51,7 +51,9 @@ const es = lang === 'es';
 		<div class="actions">
 			<a class="button primary" href="#downloads">
 				<Download size={21} strokeWidth={2.3} />{' '}
-				{es ? 'Descargar Toa' : 'Download Toa'}
+				<span data-download-label={es ? 'Descargar para' : 'Download for'}>
+					{es ? 'Descargar Toa' : 'Download Toa'}
+				</span>
 			</a>
 			<a class="button secondary" href="#demo">
 				<Play size={18} fill="currentColor" />{' '}
@@ -321,6 +323,7 @@ const es = lang === 'es';
 	}
 	.actions {
 		display: flex;
+		flex-wrap: wrap;
 		gap: 16px;
 		justify-content: center;
 		margin-top: 29px;
@@ -534,7 +537,7 @@ const es = lang === 'es';
 			height: clamp(631px, 456px + 50vw, 775px);
 		}
 	}
-	@media (max-width: 374px) {
+	@media (max-width: 416px) {
 		.actions .button {
 			padding: 0 9px;
 			font-size: 14px;

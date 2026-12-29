@@ -1,0 +1,56 @@
+---
+import { TriangleAlert } from 'lucide-react';
+import type { Lang } from '../lib/pages';
+import { upgradeNotice, type Release } from '../lib/release-notes';
+
+interface Props {
+	lang: Lang;
+	entry: Release;
+}
+const { lang, entry } = Astro.props;
+const notice = upgradeNotice(entry, lang);
+---
+
+{notice && (
+	<div class="upgrade" role="note">
+		<TriangleAlert size={21} aria-hidden="true" />
+		<div>
+			<strong>
+				{lang === 'es' ? 'Antes de actualizar' : 'Before you update'}
+			</strong>
+			{notice}
+		</div>
+	</div>
+)}
+
+<style>
+	.upgrade {
+		grid-column: 1 / -1;
+		display: flex;
+		align-items: start;
+		gap: 12px;
+		padding: 16px 20px;
+		margin-bottom: 32px;
+		border-left: 3px solid #ffd596;
+		border-radius: 0 14px 14px 0;
+		background: #ffd5960e;
+		color: var(--cream);
+		text-align: left;
+		font-size: 16px;
+		line-height: 1.55;
+		overflow-wrap: anywhere;
+	}
+	.upgrade :global(svg) {
+		flex: none;
+		margin-top: 2px;
+		color: #ffd596;
+	}
+	strong {
+		display: block;
+		color: #ffd596;
+		margin-bottom: 3px;
+	}
+	:global(.notes) .upgrade {
+		margin-block: 16px;
+	}
+</style>

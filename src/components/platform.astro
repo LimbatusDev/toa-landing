@@ -6,6 +6,7 @@ import {
 	availableSystems,
 	platforms,
 	downloads,
+	managers,
 	checksums,
 	version,
 	type System,
@@ -92,7 +93,9 @@ const instructions = {
 				],
 				[
 					'Homebrew',
-					'Si usas Homebrew, puedes elegir el cask en lugar del DMG. Cuando se publique, copia el comando de instalación de esta página y ejecútalo en Terminal.',
+					managers.homebrew
+						? `Homebrew ofrece Toa v${managers.homebrew}. Copia el comando de instalación de esta página y ejecútalo en Terminal.`
+						: 'El paquete de Homebrew está pendiente de publicación. Aquí aparecerá el comando de instalación cuando esté disponible.',
 				],
 			]
 		: [
@@ -106,7 +109,9 @@ const instructions = {
 				],
 				[
 					'Homebrew',
-					'If you use Homebrew, you can choose the cask instead of opening the DMG yourself. Once published, copy the install command on this page into Terminal.',
+					managers.homebrew
+						? `Homebrew offers Toa v${managers.homebrew}. Copy the install command from this page and run it in Terminal.`
+						: 'The Homebrew cask is pending publication. The installation command will appear here when it is available.',
 				],
 			],
 };

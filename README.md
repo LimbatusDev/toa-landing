@@ -19,6 +19,8 @@ Open [localhost:4321](http://localhost:4321). Use `pnpm dev status` to check the
 - **Social cards:** run `pnpm social` with Google Chrome installed after changing titles, screenshots or routes. Review and commit the generated 1200 × 630 JPEGs under `public/social/`.
 - **Player demo:** [demo-player.tsx](src/components/demo-player.tsx) contains the React player, track list, and lyrics. Each track’s zero-based index determines its audio and cover filenames. For example, the first track uses `public/audio/0.mp3`, `public/covers/0.webp` and `public/covers/0-thumb.webp` (144 × 144).
 - **Explore Toa:** [screenshots.ts](src/lib/screenshots.ts) supplies the tabs, image descriptions and structured data. Library reuses the hero’s `public/player*.webp` files. Astro generates responsive WebP images for the other four views from `src/assets/screenshots/`.
+- **Press kit:** `/press/` and `/es/press/` share [the official logos and product descriptions](src/lib/press.ts). The build generates `/press-kit.zip` from both descriptions, the SVGs and the original gallery files.
+- **Desktop reference:** check [keyboard shortcuts](src/components/shortcuts.astro) against the [player guide](https://github.com/LimbatusDev/toa-player/blob/main/docs/user-guide.md#keyboard-shortcuts). Review [system requirements](src/components/requirements.astro) when the player changes its build targets or package sizes. Disk usage estimates exclude media and user data.
 - **Styles:** [global.css](src/styles/global.css) loads Tailwind CSS and defines shared styles. [player.css](src/styles/player.css) styles the demo. Individual Astro components also contain scoped styles.
 
 ### Refreshing the gallery
@@ -39,7 +41,9 @@ The site builds from [release.json](src/lib/release.json) without making network
 
 Before replacing the snapshot, the updater requires every file listed by `packagesFor(version)` and `SHA256SUMS` to be uploaded and nonempty. If the player changes its package lineup, update `packagesFor` to match. Registry outages keep the last confirmed version; a missing registry package is marked pending.
 
-The updater syncs the latest release’s Markdown notes and fetches missing notes for older entries by tag. The changelog renders them at build time in their original English, with a link to GitHub even when the release has no notes. Run `node --test scripts/update-release.test.mjs` to check the updater.
+The updater reads every page of stable GitHub releases in publication order, including intermediate versions and edits to older notes. It checks the current package lineup only for the newest release. Run `node --test scripts/update-release.test.mjs` to check the updater.
+
+The changelog and its feeds (`/changelog/rss.xml` and `/es/changelog/rss.xml`) share [release summaries and upgrade notices](src/lib/release-notes.ts). Add Spanish summaries there; releases without translations use the original opening paragraph. Use a GitHub `WARNING`, `CAUTION` or `IMPORTANT` alert in release notes to highlight an upgrade warning before downloading.
 
 ## Checks and production build
 

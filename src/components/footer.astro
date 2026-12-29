@@ -22,7 +22,11 @@ const es = lang === 'es';
 			</a>
 		))}
 		<a href={pathFor(lang, 'guides')}>{es ? 'Guías' : 'Guides'}</a>
+		<a href={pathFor(lang, 'shortcuts')}>
+			{es ? 'Atajos de teclado' : 'Shortcuts'}
+		</a>
 		<a href={pathFor(lang, 'changelog')}>{es ? 'Novedades' : 'Changelog'}</a>
+		<a href={pathFor(lang, 'press')}>{es ? 'Kit de prensa' : 'Press kit'}</a>
 		<a href={localFaq ? '#faq' : `${pathFor(lang)}#faq`}>
 			{es ? 'Preguntas frecuentes' : 'FAQ'}
 		</a>
@@ -40,10 +44,11 @@ const es = lang === 'es';
 	nav {
 		display: flex;
 		align-items: center;
-		gap: 22px;
+		gap: 16px;
 		flex-wrap: wrap;
 	}
 	footer {
+		font-size: 15px;
 		border-top: 1px solid var(--line);
 		padding-block: 36px 50px;
 		justify-content: space-between;
@@ -71,11 +76,7 @@ const es = lang === 'es';
 		border-radius: 50%;
 		border: 1px solid #ffffff60;
 	}
-	@media (max-width: 1050px) {
-		footer {
-			font-size: 15px;
-			gap: 16px;
-		}
+	@media (max-width: 1268px) {
 		nav {
 			order: 1;
 			width: 100%;

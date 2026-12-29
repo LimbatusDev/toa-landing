@@ -1,0 +1,143 @@
+---
+import { Download } from 'lucide-react';
+import type { Lang, Page } from '../lib/pages';
+import { pressDescription, logos } from '../lib/press';
+import { getScreenshots } from '../lib/screenshots';
+
+interface Props {
+	lang: Lang;
+	page: Page;
+}
+const { lang, page } = Astro.props;
+const es = lang === 'es';
+const shots = await getScreenshots(lang);
+---
+
+<div class="wrap page-heading">
+	<img
+		class="mark"
+		aria-hidden="true"
+		src="/brand/toa-logo.svg"
+		alt=""
+		width="168"
+		height="240"
+	/>
+	<h1>{page.title}</h1>
+	<p class="lead">{page.description}</p>
+	<a class="button primary" href="/press-kit.zip" download>
+		<Download size={20} />{' '}
+		{es ? 'Descargar el kit (ZIP)' : 'Download kit (ZIP)'}
+	</a>
+</div>
+<div class="wrap press">
+	<section>
+		<h2>{es ? 'Acerca de Toa' : 'About Toa'}</h2>
+		<p>{pressDescription[lang]}</p>
+	</section>
+	<section>
+		<h2>{es ? 'Logotipos' : 'Logos'}</h2>
+		<div class="assets logos">
+			{logos.map((logo) => (
+				<a href={`/brand/${logo.file}`} download>
+					<div class="preview">
+						<img src={`/brand/${logo.file}`} width="150" height="150" alt="" />
+					</div>
+					<span>
+						{logo[lang]} · SVG <Download size={18} />
+					</span>
+				</a>
+			))}
+		</div>
+	</section>
+	<section>
+		<h2>{es ? 'Capturas de pantalla' : 'Screenshots'}</h2>
+		<div class="assets">
+			{shots.map(({ id, title, image }) => (
+				<a href={image.src} download={`toa-${id}.webp`}>
+					<div class="preview">
+						<img
+							{...image}
+							sizes="(max-width: 650px) 89vw, (max-width: 980px) 43vw, 345px"
+							loading="lazy"
+						/>
+					</div>
+					<span>
+						{title} · WebP <Download size={18} />
+					</span>
+				</a>
+			))}
+		</div>
+	</section>
+</div>
+
+<style>
+	.mark {
+		display: none;
+	}
+	@media (min-width: 1020px) {
+		.mark {
+			display: block;
+			float: right;
+			width: 150px;
+			margin: 0 6% 0 32px;
+		}
+	}
+	.button {
+		margin-top: 26px;
+	}
+	.press {
+		margin-block: 64px 110px;
+	}
+	section {
+		border-top: 1px solid var(--line);
+		padding-block: 36px 50px;
+	}
+	h2 {
+		font-size: clamp(28px, 3vw, 42px);
+		margin-bottom: 24px;
+	}
+	section p {
+		font-size: 19px;
+		line-height: 1.65;
+		color: var(--pale);
+		max-width: 70ch;
+		user-select: all;
+	}
+	.assets {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+		gap: 32px 24px;
+	}
+	.preview {
+		background: #11194f;
+		border: 1px solid var(--line);
+		border-radius: 16px;
+		display: grid;
+		place-items: center;
+		aspect-ratio: 1.35;
+		padding: 15px;
+	}
+	.preview img {
+		width: 100%;
+		height: 100%;
+		object-fit: contain;
+	}
+	.logos img {
+		height: 150px;
+	}
+	.logos .preview {
+		aspect-ratio: auto;
+		padding: 30px;
+	}
+	.assets span {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		font-weight: 650;
+		color: var(--cyan);
+		margin-top: 13px;
+	}
+	a:hover .preview {
+		border-color: var(--cyan);
+	}
+</style>
