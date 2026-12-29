@@ -15,8 +15,9 @@ Open [localhost:4321](http://localhost:4321). Use `pnpm dev status` to check the
 
 ## Editing the site
 
-- **Page and metadata:** [src/pages/index.astro](src/pages/index.astro) sets the page title, social previews, and order of the sections in [src/components/](src/components/).
-- **Player demo:** [demo-player.tsx](src/components/demo-player.tsx) contains the React player, track list, and lyrics. Each track’s zero-based index determines its audio and cover filenames. For example, the first track uses `public/audio/0.mp3` and `public/covers/0.webp`.
+- **Routes and languages:** [pages.ts](src/lib/pages.ts) defines the English and Spanish pages, metadata and guide content. [The route template](src/pages/%5B...path%5D.astro) renders both sets of URLs, with `/es/` for Spanish. [The shared layout](src/layouts/site.astro) handles canonical URLs, language alternatives, social metadata and JSON-LD.
+- **Social cards:** run `pnpm social` with Google Chrome installed after changing titles, screenshots or routes. Review and commit the generated 1200 × 630 JPEGs under `public/social/`.
+- **Player demo:** [demo-player.tsx](src/components/demo-player.tsx) contains the React player, track list, and lyrics. Each track’s zero-based index determines its audio and cover filenames. For example, the first track uses `public/audio/0.mp3`, `public/covers/0.webp` and `public/covers/0-thumb.webp` (144 × 144).
 - **Explore Toa:** [screenshots.ts](src/lib/screenshots.ts) supplies the tabs, image descriptions and structured data. Library reuses the hero’s `public/player*.webp` files. Astro generates responsive WebP images for the other four views from `src/assets/screenshots/`.
 - **Styles:** [global.css](src/styles/global.css) loads Tailwind CSS and defines shared styles. [player.css](src/styles/player.css) styles the demo. Individual Astro components also contain scoped styles.
 
@@ -32,11 +33,11 @@ This builds [screenshots.rs](scripts/screenshots.rs) in a temporary copy of the 
 
 ## Updating downloads
 
-At build time, [release.ts](src/lib/release.ts) fetches the latest [Toa release](https://github.com/LimbatusDev/toa-player/releases/latest) from GitHub and checks AUR, Homebrew, WinGet, and Scoop independently. [downloads.astro](src/components/downloads.astro) matches release filenames to each platform and shows installation commands only for confirmed packages.
+The site builds from [release.json](src/lib/release.json) without making network requests to package registries. [release.ts](src/lib/release.ts) matches release files to systems and processors. The same data drives downloads, JSON-LD and the changelog.
 
-[Update Toa downloads](.github/workflows/update-downloads.yml) checks every six hours and can also run manually from GitHub Actions. When a release, asset list or package availability changes, the workflow commits only [release.json](src/lib/release.json) to the branch so Vercel’s Git integration can rebuild the site. It needs permission to push to that branch. To refresh the snapshot locally, run `node scripts/update-release.mjs`.
+[Update Toa downloads](.github/workflows/update-downloads.yml) checks hourly and can also run manually from GitHub Actions. When the GitHub release, assets or a package version changes, it commits the updated snapshot for Vercel’s Git integration to rebuild. It needs permission to push to that branch. Run `pnpm update-downloads` to refresh locally.
 
-If GitHub is unavailable, builds use the last saved version and filenames. A failed package check leaves its saved status unchanged and hides the unverified command in that build.
+The updater keeps the last confirmed version of each registry during outages. A missing package is marked pending. An unavailable or unrecognized GitHub release blocks the update, preserving the previous downloads. Run `node --test scripts/update-release.test.mjs` to check these cases.
 
 ## Checks and production build
 

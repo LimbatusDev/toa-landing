@@ -1,0 +1,226 @@
+---
+import '@fontsource-variable/figtree';
+import '@fontsource/yellowtail/latin-400.css';
+import '../styles/global.css';
+import Header from '../components/header.astro';
+import Footer from '../components/footer.astro';
+import { pathFor, socialPath, type Lang, type Page } from '../lib/pages';
+import {
+	repo,
+	version,
+	platforms,
+	availableSystems,
+	systems,
+} from '../lib/release';
+
+interface Props {
+	lang: Lang;
+	page: Page;
+	screenshots?: string[];
+}
+const { lang, page, screenshots = [] } = Astro.props;
+const { slug, description } = page;
+const es = lang === 'es';
+const missing = slug === '404';
+const home = pathFor(lang);
+const os = platforms.find((id) => id === slug);
+const guide = slug.startsWith('guides/');
+const title = os
+	? es
+		? `Toa — Reproductor de música para ${systems[os]} | Descargas`
+		: `Toa — Free Music Player for ${systems[os]} | Downloads`
+	: guide
+		? page.title.includes('Toa')
+			? page.title
+			: `${page.title} | Toa`
+		: page.title;
+const absolute = (path: string) => new URL(path, Astro.site).href;
+const canonical = absolute(pathFor(lang, slug));
+const image = absolute(socialPath(lang, missing ? '' : slug));
+const alt = es
+	? `${page.title}. Captura del reproductor Toa sobre un paisaje de montaña.`
+	: `${page.title}. The Toa desktop player against a mountain landscape.`;
+const crumbs = [
+	{ name: 'Toa', href: home },
+	...(guide
+		? [{ name: es ? 'Guías' : 'Guides', href: pathFor(lang, 'guides') }]
+		: []),
+	{ name: page.title, href: pathFor(lang, slug) },
+];
+const publisher = {
+	'@type': 'Organization',
+	'@id': 'https://limbatus.com/#organization',
+	name: 'Limbatus',
+	url: 'https://limbatus.com/',
+	logo: 'https://limbatus.com/logo.svg',
+	sameAs: 'https://github.com/LimbatusDev',
+};
+const schema = !slug
+	? [
+			{
+				'@type': 'WebSite',
+				'@id': absolute('/#website'),
+				name: 'Toa',
+				url: absolute('/'),
+				inLanguage: ['en', 'es'],
+				publisher: { '@id': publisher['@id'] },
+			},
+			publisher,
+			{
+				'@type': 'SoftwareApplication',
+				'@id': absolute('/#toa'),
+				name: 'Toa',
+				description,
+				url: canonical,
+				image,
+				screenshot: screenshots.map(absolute),
+				applicationCategory: 'MultimediaApplication',
+				operatingSystem: availableSystems.map((id) => systems[id]),
+				softwareVersion: version,
+				downloadUrl: absolute(`${home}#downloads`),
+				isAccessibleForFree: true,
+				offers: { '@type': 'Offer', price: 0 },
+				author: { '@id': publisher['@id'] },
+				license: `${repo}/blob/main/LICENSE`,
+				sameAs: repo,
+			},
+		]
+	: [
+			{
+				'@type': 'BreadcrumbList',
+				itemListElement: crumbs.map(({ name, href }, index) => ({
+					'@type': 'ListItem',
+					position: index + 1,
+					name,
+					item: absolute(href),
+				})),
+			},
+			...(guide
+				? [
+						{
+							'@type': 'TechArticle',
+							headline: page.title,
+							description,
+							image,
+							author: publisher,
+							inLanguage: lang,
+							url: canonical,
+							mainEntityOfPage: canonical,
+						},
+					]
+				: []),
+		];
+const structuredData = JSON.stringify({
+	'@context': 'https://schema.org',
+	'@graph': schema,
+}).replaceAll('<', '\\u003c');
+---
+
+<html lang={lang}>
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width" />
+		<title>{title}</title>
+		<meta name="description" content={description} />
+		<meta
+			name="robots"
+			content={missing ? 'noindex' : 'max-image-preview:large'}
+		/>
+		<link rel="sitemap" href="/sitemap-index.xml" />
+		{!missing && (
+			<>
+				<link rel="canonical" href={canonical} />
+				<link
+					rel="alternate"
+					hreflang="en"
+					href={absolute(pathFor('en', slug))}
+				/>
+				<link
+					rel="alternate"
+					hreflang="es"
+					href={absolute(pathFor('es', slug))}
+				/>
+				<link
+					rel="alternate"
+					hreflang="x-default"
+					href={absolute(pathFor('en', slug))}
+				/>
+				<script
+					is:inline
+					type="application/ld+json"
+					set:html={structuredData}
+				/>
+				<meta property="og:type" content={guide ? 'article' : 'website'} />
+				<meta property="og:site_name" content="Toa" />
+				<meta property="og:url" content={canonical} />
+				<meta property="og:locale" content={es ? 'es_ES' : 'en_US'} />
+				<meta property="og:locale:alternate" content={es ? 'en_US' : 'es_ES'} />
+				<meta property="og:title" content={title} />
+				<meta property="og:description" content={description} />
+				<meta property="og:image" content={image} />
+				<meta property="og:image:type" content="image/jpeg" />
+				<meta property="og:image:width" content="1200" />
+				<meta property="og:image:height" content="630" />
+				<meta property="og:image:alt" content={alt} />
+				<meta name="twitter:card" content="summary_large_image" />
+				<meta name="twitter:title" content={title} />
+				<meta name="twitter:description" content={description} />
+				<meta name="twitter:image" content={image} />
+				<meta name="twitter:image:alt" content={alt} />
+			</>
+		)}
+		<meta name="application-name" content="Toa" />
+		<meta name="theme-color" content="#070B40" />
+		{!slug && (
+			<>
+				<link
+					rel="preload"
+					as="image"
+					fetchpriority="high"
+					href="/brand/valley.webp"
+					media="(width > 760px)"
+				/>
+				<link
+					rel="preload"
+					as="image"
+					fetchpriority="high"
+					href="/brand/valley-small.webp"
+					media="(width <= 760px)"
+				/>
+			</>
+		)}
+		<link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48" />
+		<link rel="icon" type="image/svg+xml" href="/favicon.svg" sizes="any" />
+		<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+	</head>
+	<body id="home" class:list={{ interior: slug }}>
+		<a class="skip" href={slug ? '#main' : '#demo'}>
+			{slug
+				? es
+					? 'Ir al contenido'
+					: 'Skip to content'
+				: es
+					? 'Probar la demo'
+					: 'Skip to interactive demo'}
+		</a>
+		<Header {lang} slug={missing ? '' : slug} />
+		<main id="main">
+			{slug && !missing && (
+				<nav
+					class="wrap crumbs"
+					aria-label={es ? 'Ruta de navegación' : 'Breadcrumb'}
+				>
+					{crumbs.map(({ name, href }, i) =>
+						i === crumbs.length - 1 ? (
+							<span aria-current="page">{name}</span>
+						) : (
+							<a href={href}>{name}</a>
+						),
+					)}
+				</nav>
+			)}
+			<slot />
+		</main>
+		<Footer {lang} localFaq={!slug || !!os} />
+	</body>
+</html>

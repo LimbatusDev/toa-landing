@@ -1,0 +1,240 @@
+---
+import { Plus } from 'lucide-react';
+import { pathFor, type Lang } from '../lib/pages';
+import type { System } from '../lib/release';
+interface Props {
+	lang: Lang;
+	os?: System;
+}
+const { lang, os } = Astro.props;
+const es = lang === 'es';
+const platformQuestions = {
+	linux: es
+		? [
+				[
+					'¿Por qué no se abre la AppImage?',
+					'En las propiedades del archivo, permite que se ejecute como programa. Comprueba también que el sufijo de la descarga coincida con el resultado de uname -m.',
+				],
+				[
+					'¿Qué necesito para guardar suscripciones a pódcasts?',
+					'Toa usa el llavero del sistema para proteger los enlaces. En Linux necesitas un llavero compatible con Secret Service y desbloqueado.',
+				],
+				[
+					'¿Puedo mantener el reproductor mini encima de otras ventanas?',
+					'En Wayland, haz clic derecho en el reproductor mini y selecciona Siempre encima si tu escritorio ofrece esa opción.',
+				],
+			]
+		: [
+				[
+					'Why won’t the AppImage open?',
+					'In the file properties, allow it to run as a program. Check that the architecture in the filename matches the output of uname -m.',
+				],
+				[
+					'What do I need to save podcast subscriptions?',
+					'Toa protects feed links with your system keyring. On Linux, use an unlocked keyring that supports Secret Service.',
+				],
+				[
+					'Can I keep the mini player above other windows?',
+					'On Wayland, right-click the mini player and select Always on Top if your desktop offers that option.',
+				],
+			],
+	windows: es
+		? [
+				[
+					'¿Puedo usar Toa sin instalador?',
+					'Sí. Extrae el ZIP completo antes de abrir toa.exe. La biblioteca y la configuración se guardan en tu perfil de Windows.',
+				],
+				[
+					'¿Por qué SmartScreen muestra una advertencia?',
+					'Los paquetes para Windows aún no tienen firma digital. Si no puedes confirmar su procedencia, cancela la instalación.',
+				],
+				[
+					'¿Por qué WinGet y Scoop pueden ofrecer versiones distintas?',
+					'Cada gestor actualiza su catálogo por separado. WinGet necesita que Microsoft acepte el paquete antes de publicarlo.',
+				],
+			]
+		: [
+				[
+					'Can I run Toa without an installer?',
+					'Yes. Extract the entire ZIP before opening toa.exe. Your library and settings are stored in your Windows profile.',
+				],
+				[
+					'Why might SmartScreen show a warning?',
+					'Windows packages are currently unsigned. If you can’t confirm where the download came from, cancel the installation.',
+				],
+				[
+					'Why might WinGet and Scoop show different versions?',
+					'Each manager updates its catalog separately. WinGet requires Microsoft to accept the package before publishing it.',
+				],
+			],
+	macos: es
+		? [
+				[
+					'¿Hay una descarga para Mac con Intel?',
+					'El DMG y el cask de Homebrew están destinados a Mac con chip de Apple. Comprueba el tipo de chip en Acerca de este Mac.',
+				],
+				[
+					'¿Necesito Homebrew?',
+					'No. Puedes instalar la aplicación directamente desde la imagen de disco cuando esté disponible. Elige un solo método de instalación.',
+				],
+				[
+					'¿Cómo abro una canción sin añadir una carpeta?',
+					'Tras la configuración inicial, usa Comando+O para abrir archivos o arrástralos a la ventana de Toa.',
+				],
+			]
+		: [
+				[
+					'Is there a download for Intel Macs?',
+					'The DMG and Homebrew cask target Apple silicon. Check the chip listed in About This Mac before downloading.',
+				],
+				[
+					'Do I need Homebrew?',
+					'No. You can install the app directly from the disk image when available. Choose one installation method.',
+				],
+				[
+					'Can I open a song without adding a folder?',
+					'After initial setup, press Command+O to open files or drag them onto the Toa window.',
+				],
+			],
+};
+const questions = os
+	? platformQuestions[os]
+	: es
+		? [
+				[
+					'¿Cuánto cuesta Toa?',
+					'Es gratis y de código abierto, bajo la licencia GNU GPL v3. No necesitas una cuenta ni una suscripción.',
+				],
+				[
+					'¿Qué versión debo descargar?',
+					'Elige tu sistema y procesador en Descargas. Si no sabes qué procesador tienes, abre «¿Cuál necesito?». En Mac se requiere un chip de Apple.',
+				],
+				[
+					'¿Qué formatos puedo reproducir?',
+					'Toa reproduce MP3, FLAC, WAV, M4A/AAC, Ogg Vorbis y Opus. También puedes importar listas M3U de archivos locales.',
+				],
+				[
+					'¿Puedo escuchar pódcasts sin internet?',
+					'Sí. Descarga los episodios mientras tengas conexión. Toa guarda tu posición para que puedas continuar más tarde.',
+				],
+				[
+					'¿Dónde se guardan mis datos?',
+					'La biblioteca, las listas y el historial se guardan en tu equipo. Last.fm, ListenBrainz y Discord están desconectados de forma predeterminada.',
+				],
+				[
+					'¿Cómo veo las letras sincronizadas?',
+					'Abre la canción que está sonando y elige Letras. Si hay una letra sincronizada, pulsa un verso para escuchar esa parte.',
+				],
+			]
+		: [
+				[
+					'How much does Toa cost?',
+					'Toa is free and open source under the GNU GPL v3. You don’t need an account or subscription.',
+				],
+				[
+					'Which version should I download?',
+					'Choose your operating system and processor under Downloads. Open “Which one do I need?” for help identifying your processor. Macs require Apple silicon.',
+				],
+				[
+					'Which audio formats can I play?',
+					'Toa plays MP3, FLAC, WAV, M4A/AAC, Ogg Vorbis and Opus. You can also import M3U playlists of local files.',
+				],
+				[
+					'Can I listen to podcasts offline?',
+					'Yes. Download episodes while you’re online. Toa saves your position so you can pick up where you left off.',
+				],
+				[
+					'Where is my data stored?',
+					'Your library, playlists and listening history stay on your computer. Last.fm, ListenBrainz and Discord start disconnected.',
+				],
+				[
+					'How do I follow synced lyrics?',
+					'Open Now Playing and choose Lyrics. When synced lyrics are available, select a line to hear that part of the song.',
+				],
+			];
+---
+
+<section
+	id="faq"
+	class:list={['wrap', { platform: os }]}
+	aria-labelledby="faq-title"
+>
+	<div>
+		<h2 id="faq-title">
+			{es ? 'Preguntas ' : 'Common '}
+			<span class="script">{es ? 'frecuentes.' : 'questions.'}</span>
+		</h2>
+		<a class="text-link" href={pathFor(lang, 'guides')}>
+			{es ? 'Ver las guías de Toa' : 'Browse the Toa guides'} →
+		</a>
+	</div>
+	<div>
+		{questions.map(([question, answer]) => (
+			<details>
+				<summary>
+					{question}
+					<Plus aria-hidden={true} size={21} />
+				</summary>
+				<p>{answer}</p>
+			</details>
+		))}
+	</div>
+</section>
+<style>
+	#faq {
+		border-block: 1px solid var(--line);
+		display: grid;
+		grid-template-columns: 38% 1fr;
+		gap: 7%;
+		padding-block: clamp(56px, 7vw, 110px);
+		margin-bottom: 38px;
+	}
+	#faq.platform {
+		border-bottom: 0;
+		margin-bottom: 0;
+	}
+	h2 {
+		margin-bottom: 30px;
+	}
+	details {
+		border-bottom: 1px solid var(--line);
+	}
+	summary {
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		gap: 15px;
+		font-size: clamp(18px, 1.7vw, 22px);
+		font-weight: 650;
+		padding-block: 20px;
+		list-style: none;
+	}
+	summary::-webkit-details-marker {
+		display: none;
+	}
+	summary :global(svg) {
+		flex: none;
+		color: var(--cyan);
+	}
+	details[open] :global(svg) {
+		transform: rotate(45deg);
+	}
+	summary:hover {
+		color: var(--cyan);
+	}
+	p {
+		color: var(--pale);
+		line-height: 1.6;
+		font-size: 18px;
+		margin-bottom: 20px;
+	}
+	@media (max-width: 760px) {
+		#faq {
+			grid-template-columns: 1fr;
+			gap: 24px;
+		}
+		h2 {
+			margin-bottom: 16px;
+		}
+	}
+</style>

@@ -9,39 +9,78 @@ import {
 	Podcast,
 	SlidersVertical,
 } from 'lucide-react';
+import type { Lang } from '../lib/pages';
+import { repo } from '../lib/release';
+interface Props {
+	lang: Lang;
+}
+const es = Astro.props.lang === 'es';
 
-const features = [
-	{
-		icon: FileHeadphone,
-		title: 'Supported formats',
-		text: 'Play MP3, FLAC, WAV, M4A/AAC, Ogg Vorbis, and Opus files without converting them.',
-	},
-	{
-		icon: Gapless,
-		title: 'Gapless playback',
-		text: 'Hear a live set from start to finish without a pause between tracks.',
-	},
-	{
-		icon: SlidersVertical,
-		title: 'Equalizer',
-		text: 'Start with a preset or fine-tune individual frequencies for your headphones.',
-	},
-	{
-		icon: Podcast,
-		title: 'Podcasts',
-		text: 'Download episodes for later. Pick up right where you left off.',
-	},
-	{
-		icon: MicVocal,
-		title: 'Synced lyrics',
-		text: 'Follow each line as it plays. Click a verse to hear it again.',
-	},
-	{
-		icon: ListMusic,
-		title: 'Playlists',
-		text: 'Save your queue as a playlist, or bring your favorites along with M3U import and export.',
-	},
-];
+const features = es
+	? [
+			{
+				icon: FileHeadphone,
+				title: 'Formatos compatibles',
+				text: 'Reproduce MP3, FLAC, WAV, M4A/AAC, Ogg Vorbis y Opus sin convertir tus archivos.',
+			},
+			{
+				icon: Gapless,
+				title: 'Música sin pausas',
+				text: 'Escucha un concierto de principio a fin sin interrupciones entre pistas.',
+			},
+			{
+				icon: SlidersVertical,
+				title: 'Ecualizador',
+				text: 'Elige un ajuste predefinido o adapta cada frecuencia a tus auriculares.',
+			},
+			{
+				icon: Podcast,
+				title: 'Pódcasts',
+				text: 'Descarga episodios para después y sigue escuchando donde lo dejaste.',
+			},
+			{
+				icon: MicVocal,
+				title: 'Letras sincronizadas',
+				text: 'Sigue la letra mientras suena la canción. Pulsa un verso para volver a escucharlo.',
+			},
+			{
+				icon: ListMusic,
+				title: 'Listas de reproducción',
+				text: 'Guarda la cola como lista de reproducción o importa y exporta tus listas en M3U.',
+			},
+		]
+	: [
+			{
+				icon: FileHeadphone,
+				title: 'Supported formats',
+				text: 'Play MP3, FLAC, WAV, M4A/AAC, Ogg Vorbis, and Opus files without converting them.',
+			},
+			{
+				icon: Gapless,
+				title: 'Gapless playback',
+				text: 'Hear a live set from start to finish without a pause between tracks.',
+			},
+			{
+				icon: SlidersVertical,
+				title: 'Equalizer',
+				text: 'Start with a preset or fine-tune individual frequencies for your headphones.',
+			},
+			{
+				icon: Podcast,
+				title: 'Podcasts',
+				text: 'Download episodes for later. Pick up right where you left off.',
+			},
+			{
+				icon: MicVocal,
+				title: 'Synced lyrics',
+				text: 'Follow each line as it plays. Click a verse to hear it again.',
+			},
+			{
+				icon: ListMusic,
+				title: 'Playlists',
+				text: 'Save your queue as a playlist, or bring your favorites along with M3U import and export.',
+			},
+		];
 
 const levels = [
 	9, 16, 27, 21, 34, 22, 39, 58, 76, 50, 35, 41, 27, 32, 52, 43, 65, 90, 78, 61,
@@ -54,9 +93,9 @@ const levels = [
 	<section id="features" aria-labelledby="features-title" class="wrap">
 		<div class="feature-title">
 			<h2 id="features-title">
-				Made for
+				{es ? 'Hecho para' : 'Made for'}
 				<br />
-				<span class="script">listening.</span>
+				<span class="script">{es ? 'escuchar.' : 'listening.'}</span>
 			</h2>
 			<div class="soundscape" aria-hidden="true">
 				<div class="sun"></div>
@@ -85,20 +124,23 @@ const levels = [
 			<Heart size={35} fill="currentColor" />
 		</div>
 		<h2 id="privacy-title">
-			Your music. Your library.
+			{es ? 'Tu música. Tu biblioteca.' : 'Your music. Your library.'}
 			<br />
-			<span class="script">No account required.</span>
+			<span class="script">
+				{es ? 'Sin crear una cuenta.' : 'No account required.'}
+			</span>
 		</h2>
 		<p>
-			Toa keeps your library, playlists and listening history on your computer.
-			Play offline, with no ads or analytics. You choose which services to
-			connect.
+			{es
+				? 'Toa guarda tu biblioteca, tus listas y tu historial en tu equipo. Escucha sin conexión, sin anuncios y sin analíticas. Tú eliges qué servicios conectar.'
+				: 'Toa keeps your library, playlists and listening history on your computer. Play offline, with no ads or analytics. You choose which services to connect.'}
 		</p>
 		<a
 			class="text-link"
-			href="https://github.com/LimbatusDev/toa-player/blob/main/PRIVACY.md"
+			href={`${repo}/blob/main/PRIVACY${es ? '.es' : ''}.md`}
 		>
-			Read the privacy notice <ArrowUpRight size={19} />
+			{es ? 'Leer el aviso de privacidad' : 'Read the privacy notice'}{' '}
+			<ArrowUpRight size={19} />
 		</a>
 	</section>
 	<div class="tide outgoing" aria-hidden="true"></div>
