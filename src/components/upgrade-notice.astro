@@ -8,7 +8,7 @@ interface Props {
 	entry: Release;
 }
 const { lang, entry } = Astro.props;
-const notice = upgradeNotice(entry, lang);
+const notice = upgradeNotice(entry);
 ---
 
 {notice && (

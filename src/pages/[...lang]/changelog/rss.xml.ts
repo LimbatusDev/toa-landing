@@ -25,7 +25,7 @@ export const GET: APIRoute = ({ params, site }) => {
       title: `Toa v${entry.version}`,
       link: new URL(`#v${entry.version}`, changelog).href,
       pubDate: new Date(entry.date),
-      description: [releaseSummary(entry, lang), upgradeNotice(entry, lang)]
+      description: [releaseSummary(entry, lang), upgradeNotice(entry)]
         .filter(Boolean)
         .join('\n\n'),
     })),
