@@ -197,7 +197,7 @@ const windowsAvailable = downloads.some((pkg) => pkg.os === 'windows');
 		{!os &&
 			current.map((id) => (
 				<p data-os={id} class="guide">
-					<a class="text-link" href={pathFor(lang, id)}>
+					<a class="text-link" data-platform={id} href={pathFor(lang, id)}>
 						{availableSystems.has(id)
 							? es
 								? `Instalar en ${systems[id]}`
@@ -359,21 +359,79 @@ const windowsAvailable = downloads.some((pkg) => pkg.os === 'windows');
 </section>
 <script>
 	import { moveSelection } from '../lib/selection';
-	const platform = navigator.userAgent.includes('Windows')
+
+	const section = document.querySelector<HTMLElement>('#downloads')!;
+	const systems = Array.from(
+		section.querySelectorAll<HTMLInputElement>('input[name=os]'),
+	);
+	const processors = Array.from(
+		section.querySelectorAll<HTMLInputElement>('input[name=cpu]'),
+	);
+	const detected = navigator.userAgent.includes('Windows')
 		? 'windows'
 		: /Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints === 0
 			? 'macos'
 			: 'linux';
-	const preferred = document.querySelector<HTMLInputElement>(
-		`#downloads input[name=os][value=${platform}]`,
-	);
-	if (preferred) preferred.checked = true;
-	for (const group of document.querySelectorAll('#downloads .options')) {
+
+	function syncUrls(selected: boolean) {
+		const arch = processors.find((input) => input.checked)?.value;
+		function setSelection(url: URL, os: string) {
+			if (selected) url.searchParams.set('os', os);
+			else url.searchParams.delete('os');
+			if (selected && arch && os !== 'macos')
+				url.searchParams.set('arch', arch);
+			else url.searchParams.delete('arch');
+		}
+
+		const url = new URL(location.href);
+		if (selected) {
+			const os =
+				section.dataset.platform ??
+				systems.find((input) => input.checked)!.value;
+			setSelection(url, os);
+			if (url.href !== location.href)
+				history.replaceState(history.state, '', url);
+		}
+		for (const link of document.querySelectorAll<HTMLAnchorElement>(
+			'a.language, #main-navigation a',
+		)) {
+			if (
+				(link.hreflang || link.pathname === url.pathname) &&
+				link.search !== url.search
+			)
+				link.search = url.search;
+		}
+		for (const link of document.querySelectorAll<HTMLAnchorElement>(
+			'a[data-platform]',
+		)) {
+			const target = new URL(link.href);
+			setSelection(target, link.dataset.platform!);
+			if (link.search !== target.search) link.search = target.search;
+		}
+	}
+
+	function restoreSelection() {
+		const params = new URLSearchParams(location.search);
+		const system =
+			systems.find((input) => input.value === params.get('os')) ??
+			systems.find((input) => input.value === detected);
+		const processor =
+			processors.find((input) => input.value === params.get('arch')) ??
+			processors.find((input) => input.defaultChecked);
+		if (system) system.checked = true;
+		if (processor) processor.checked = true;
+		syncUrls(params.has('os') || params.has('arch'));
+	}
+
+	restoreSelection();
+	window.addEventListener('popstate', restoreSelection);
+	for (const group of section.querySelectorAll('.options')) {
 		let active = group.querySelector('input:checked')!.closest('label')!;
 		group.addEventListener('change', (event) => {
 			const next = (event.target as HTMLInputElement).closest('label')!;
 			moveSelection(active, next);
 			active = next;
+			syncUrls(true);
 		});
 	}
 </script>

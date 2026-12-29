@@ -109,6 +109,7 @@ const platform = platforms.some((os) => os === slug);
 	};
 	preserveSection();
 	window.addEventListener('hashchange', preserveSection);
+	window.addEventListener('popstate', preserveSection);
 </script>
 <style>
 	header {

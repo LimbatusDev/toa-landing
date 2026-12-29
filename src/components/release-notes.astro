@@ -1,0 +1,75 @@
+---
+import { ChevronDown } from 'lucide-react';
+import MarkdownIt from 'markdown-it';
+import type { Lang } from '../lib/pages';
+
+interface Props {
+	lang: Lang;
+	notes: string;
+}
+const { lang, notes } = Astro.props;
+// Release bodies come from GitHub. Escape raw HTML and avoid loading remote images.
+const markdown = new MarkdownIt({ html: false }).disable('image');
+const html = markdown.render(notes).trim();
+// Keep the opening paragraph visible without splitting Markdown lists or code blocks.
+const end = html.startsWith('<p>') ? html.indexOf('</p>') + 4 : html.length;
+---
+
+<div class="notes">
+	<div lang="en" set:html={html.slice(0, end)} />
+	{end < html.length && (
+		<details>
+			<summary>
+				{lang === 'es' ? 'Ver notas en inglés' : 'Full release notes'}
+				<ChevronDown size={17} />
+			</summary>
+			<div lang="en" set:html={html.slice(end)} />
+		</details>
+	)}
+</div>
+
+<style>
+	.notes {
+		color: var(--pale);
+		font-size: 18px;
+		line-height: 1.65;
+		overflow-wrap: anywhere;
+	}
+	summary {
+		display: flex;
+		align-items: center;
+		gap: 6px;
+		width: fit-content;
+		margin-top: 14px;
+		font-weight: 600;
+		color: var(--cream);
+	}
+	summary:hover,
+	.notes :global(a) {
+		color: var(--cyan);
+	}
+	details[open] summary :global(svg) {
+		transform: rotate(180deg);
+	}
+	.notes :global(a) {
+		text-decoration: underline;
+	}
+	.notes :global(ul),
+	.notes :global(ol) {
+		padding-left: 1.25em;
+		list-style: revert;
+	}
+	.notes :global(li) {
+		margin-top: 10px;
+	}
+	.notes :global(h3),
+	.notes :global(strong) {
+		color: var(--cream);
+	}
+	.notes :global(code) {
+		font-size: 0.87em;
+	}
+	.notes :global(pre) {
+		overflow-x: auto;
+	}
+</style>

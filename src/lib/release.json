@@ -1,24 +1,35 @@
 {
-  "version": "0.1.0",
+  "version": "0.1.1",
   "files": [
     "SHA256SUMS",
-    "Toa-0.1.0-aarch64.AppImage",
-    "Toa-0.1.0-x86_64.AppImage",
-    "toa-0.1.0-1.aarch64.rpm",
-    "toa-0.1.0-1.x86_64.rpm",
-    "toa_0.1.0_amd64.deb",
-    "toa_0.1.0_arm64.deb"
+    "Toa-0.1.1-aarch64.AppImage",
+    "Toa-0.1.1-arm64.dmg",
+    "Toa-0.1.1-windows-arm64-setup.exe",
+    "Toa-0.1.1-windows-arm64.zip",
+    "Toa-0.1.1-windows-x64-setup.exe",
+    "Toa-0.1.1-windows-x64.zip",
+    "Toa-0.1.1-x86_64.AppImage",
+    "toa-0.1.1-1.aarch64.rpm",
+    "toa-0.1.1-1.x86_64.rpm",
+    "toa_0.1.1_amd64.deb",
+    "toa_0.1.1_arm64.deb"
   ],
   "managers": {
-    "aur": "0.1.0",
-    "homebrew": null,
-    "scoop": null,
+    "aur": "0.1.1",
+    "homebrew": "0.1.1",
+    "scoop": "0.1.1",
     "winget": null
   },
   "history": [
     {
+      "version": "0.1.1",
+      "date": "2026-12-29",
+      "notes": "Toa 0.1.1 brings Toa to Windows and Apple Silicon Macs, speeds up large libraries and keeps podcast progress separate from music playback.\n\n**Upgrading from 0.1.0:** Toa updates `music.sqlite3` the first time you open\n0.1.1. Version 0.1.0 cannot read the updated database. If you might switch\nback, quit Toa and back up its data folder first (`~/.local/share/toa` by\ndefault on Linux).\n\nIf your saved queue contains podcast episodes, remove those entries and add\nthem again from **Podcasts** after upgrading. Version 0.1.0 saved the file\npaths without recording which items came from Podcasts.\n\n### Added\n\n- Choose **Normal**, **Fast** or **Off** in **Settings → Appearance → Animations**.\n  Toa respects your desktop's reduced motion setting when available.\n- Toa remembers the main window's size and display mode, and saves separate\n  positions for the main window and mini player. On Wayland, the desktop\n  controls window placement.\n\n### Changed\n\n- Large libraries load faster. Editing the queue reuses existing album\n  covers, and renaming a playlist keeps its song list in place.\n- Toa now loads podcast lists and checks downloaded files in the background.\n- Page transitions are shorter, album covers fade in when ready, and\n  decorative animations pause when the window is hidden or minimized.\n- The lyrics view explains how to add missing lyrics. Integration settings\n  show what each service shares, and **About Toa** has a new document reader\n  and an animated river scene.\n\n### Fixed\n\n- Playing a downloaded episode from the music library no longer changes\n  its podcast resume position or played status.\n- Episodes queued from Podcasts stay out of Last.fm, ListenBrainz and Discord\n  after a library rescan or a restart, even when the files have music tags.\n- Refreshing or filtering episodes closes outdated menus so an action\n  cannot apply to a different episode. Rapid changes to played status are\n  saved in order.\n- Typing in a text field no longer triggers player shortcuts.\n\n### Downloads\n\nChoose the file for your system under **Assets** below.\n\n- **Linux:** Choose the `.deb` for Ubuntu, the `.rpm` for Fedora or the `.AppImage` to run without installing. Use `amd64` / `x86_64` for Intel or AMD PCs and `arm64` / `aarch64` for ARM devices. [Linux installation guide](https://github.com/LimbatusDev/toa-player/blob/v0.1.1/docs/user-guide.md#install-on-linux)\n- **macOS (Apple Silicon):** Open `Toa-0.1.1-arm64.dmg` and drag Toa into Applications.\n- **Windows:** Choose `x64` for Intel or AMD PCs and `arm64` for ARM devices. Run the `-setup.exe` installer or extract the matching `.zip` and open `toa.exe`. Windows builds are unsigned, so SmartScreen may show a warning. [Windows installation guide](https://github.com/LimbatusDev/toa-player/blob/v0.1.1/docs/user-guide.md#install-on-windows)\n\nCompare your download's SHA-256 hash with its entry in `SHA256SUMS` using `sha256sum` on Linux, `shasum -a 256` on macOS or `Get-FileHash` in PowerShell.\n\n[Build from source](https://github.com/LimbatusDev/toa-player/blob/v0.1.1/docs/development.md#run-from-source) · [Privacy](https://github.com/LimbatusDev/toa-player/blob/v0.1.1/PRIVACY.md) · [Privacidad](https://github.com/LimbatusDev/toa-player/blob/v0.1.1/PRIVACY.es.md) · [Third-party notices](https://github.com/LimbatusDev/toa-player/blob/v0.1.1/THIRD-PARTY-NOTICES)"
+    },
+    {
       "version": "0.1.0",
-      "date": "2026-12-26"
+      "date": "2026-12-26",
+      "notes": "Toa's first Linux release plays your local music and downloaded podcasts without an account.\n\n- Browse albums, artists and playlists, queue songs and follow synchronized lyrics.\n- Subscribe to HTTPS podcast feeds and resume episodes where you left off. Encrypted subscriptions need an unlocked Secret Service keyring.\n- Choose offline mode during setup or in Settings. Last.fm, ListenBrainz and Discord are optional and start disconnected. You can disable desktop sharing separately in **Settings → Shortcuts → MPRIS**.\n\n### Download for Linux\n\nChoose **amd64 / x86_64** for Intel or AMD PCs, or **arm64 / aarch64** for 64-bit ARM devices. Download the `.deb` for Ubuntu, the `.rpm` for Fedora, or the `.AppImage` for either. For AppImage, make the file executable with `chmod +x` before opening it.\n\nThe packages are unsigned. To check your download, save `SHA256SUMS` in the same directory and run `sha256sum --check --ignore-missing SHA256SUMS`.\n\n[Build from source](https://github.com/LimbatusDev/toa-player/tree/v0.1.0#run-from-source) · [Privacy](https://github.com/LimbatusDev/toa-player/blob/v0.1.0/PRIVACY.md) · [Privacidad](https://github.com/LimbatusDev/toa-player/blob/v0.1.0/PRIVACY.es.md) · [Third-party notices](https://github.com/LimbatusDev/toa-player/blob/v0.1.0/THIRD-PARTY-NOTICES)"
     }
   ]
 }

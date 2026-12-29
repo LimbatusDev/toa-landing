@@ -17,7 +17,9 @@ const es = lang === 'es';
 	</a>
 	<nav aria-label={es ? 'Pie de página' : 'Footer'}>
 		{platforms.map((os) => (
-			<a href={pathFor(lang, os)}>{systems[os]}</a>
+			<a data-platform={os} href={pathFor(lang, os)}>
+				{systems[os]}
+			</a>
 		))}
 		<a href={pathFor(lang, 'guides')}>{es ? 'Guías' : 'Guides'}</a>
 		<a href={pathFor(lang, 'changelog')}>{es ? 'Novedades' : 'Changelog'}</a>

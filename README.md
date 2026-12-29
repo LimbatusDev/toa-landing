@@ -33,11 +33,13 @@ This builds [screenshots.rs](scripts/screenshots.rs) in a temporary copy of the 
 
 ## Updating downloads
 
-The site builds from [release.json](src/lib/release.json) without making network requests to package registries. [release.ts](src/lib/release.ts) matches release files to systems and processors. The same data drives downloads, JSON-LD and the changelog.
+The site builds from [release.json](src/lib/release.json) without making network requests to package registries. [release.ts](src/lib/release.ts) matches release files to systems and processors. The same data drives downloads, JSON-LD and the changelog. Download choices are shareable, for example `/?os=linux&arch=aarch64#downloads`. On a platform page, the path determines the system.
 
 [Update Toa downloads](.github/workflows/update-downloads.yml) checks hourly and can also run manually from GitHub Actions. When the GitHub release, assets or a package version changes, it commits the updated snapshot for Vercel’s Git integration to rebuild. It needs permission to push to that branch. Run `pnpm update-downloads` to refresh locally.
 
-The updater keeps the last confirmed version of each registry during outages. A missing package is marked pending. An unavailable or unrecognized GitHub release blocks the update, preserving the previous downloads. Run `node --test scripts/update-release.test.mjs` to check these cases.
+Before replacing the snapshot, the updater requires every file listed by `packagesFor(version)` and `SHA256SUMS` to be uploaded and nonempty. If the player changes its package lineup, update `packagesFor` to match. Registry outages keep the last confirmed version; a missing registry package is marked pending.
+
+The updater syncs the latest release’s Markdown notes and fetches missing notes for older entries by tag. The changelog renders them at build time in their original English, with a link to GitHub even when the release has no notes. Run `node --test scripts/update-release.test.mjs` to check the updater.
 
 ## Checks and production build
 

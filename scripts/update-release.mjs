@@ -6,6 +6,7 @@ import saved from '../src/lib/release.json' with { type: 'json' };
 
 const semver = /^\d+\.\d+\.\d+$/;
 const api = 'https://api.github.com/repos';
+const releases = `${api}/LimbatusDev/toa-player/releases`;
 const raw = 'https://raw.githubusercontent.com';
 
 async function request(url, optional = false) {
@@ -54,7 +55,63 @@ const registries = {
   },
 };
 
+function validateRelease(release) {
+  const version = release.tag_name.slice(1);
+  if (
+    release.tag_name !== `v${version}` ||
+    !semver.test(version) ||
+    !Number.isFinite(Date.parse(release.published_at)) ||
+    release.draft ||
+    release.prerelease
+  ) {
+    throw new Error(
+      'Invalid or unpublished Toa release; keeping previous snapshot',
+    );
+  }
+  const files = new Set(
+    release.assets
+      .filter(({ state, size }) => state === 'uploaded' && size > 0)
+      .map(({ name }) => name),
+  );
+  const packages = packagesFor(version).map(({ file }) => file);
+  // The player publishes all desktop packages and the checksum file together.
+  const missing = [...packages, 'SHA256SUMS'].filter(
+    (file) => !files.has(file),
+  );
+  if (missing.length) {
+    throw new Error(
+      `Incomplete Toa release v${version}; missing or empty: ${missing.join(', ')}. Keeping previous snapshot`,
+    );
+  }
+  return { version, files: [...files].sort() };
+}
+
+function notesFor(release) {
+  return (release.body ?? '').replaceAll('\r\n', '\n').trim();
+}
+
+async function backfillNotes(entry) {
+  if (entry.notes !== undefined) return entry;
+  const response = await request(`${releases}/tags/v${entry.version}`, true);
+  return response
+    ? { ...entry, notes: notesFor(await response.json()) }
+    : entry;
+}
+
 export async function refresh(previous) {
+  const response = await request(`${releases}/latest`);
+  const release = await response.json();
+  const { version, files } = validateRelease(release);
+  const older = previous.history.filter((entry) => entry.version !== version);
+  const history = [
+    {
+      version,
+      date: release.published_at.slice(0, 10),
+      notes: notesFor(release),
+    },
+    ...(await Promise.all(older.map(backfillNotes))),
+  ];
+
   // Keep the last confirmed value for each registry independently on outages.
   const managers = { ...previous.managers };
   await Promise.all(
@@ -69,26 +126,7 @@ export async function refresh(previous) {
       }
     }),
   );
-  const response = await request(
-    `${api}/LimbatusDev/toa-player/releases/latest`,
-  );
-  const release = await response.json();
-  const version = release.tag_name.slice(1);
-  const assets = new Set(release.assets.map(({ name }) => name));
-  if (
-    release.tag_name !== `v${version}` ||
-    !semver.test(version) ||
-    !packagesFor(version).some(({ file }) => assets.has(file))
-  ) {
-    throw new Error(
-      'No recognizable Toa release packages; keeping previous snapshot',
-    );
-  }
-  const history = [
-    { version, date: release.published_at.slice(0, 10) },
-    ...previous.history.filter((entry) => entry.version !== version),
-  ];
-  return { version, files: [...assets].sort(), managers, history };
+  return { version, files, managers, history };
 }
 
 if (import.meta.main) {

@@ -175,7 +175,7 @@ const command =
 		{platforms
 			.filter((id) => id !== os)
 			.map((id) => (
-				<a href={pathFor(lang, id)}>
+				<a data-platform={id} href={pathFor(lang, id)}>
 					{systems[id]}
 					<ArrowUpRight size={18} />
 				</a>
