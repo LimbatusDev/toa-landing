@@ -15,6 +15,7 @@ const es = lang === 'es';
 const other = es ? 'en' : 'es';
 const home = pathFor(lang);
 const platform = platforms.some((os) => os === slug);
+const defaultOs = slug.startsWith('guides/install-') ? 'linux' : undefined;
 ---
 
 <header>
@@ -49,7 +50,12 @@ const platform = platforms.some((os) => os === slug);
 		</a>
 		<a
 			aria-current={platform ? 'location' : undefined}
-			href={platform ? '#downloads' : `${home}#downloads`}
+			data-default-os={defaultOs}
+			href={
+				platform
+					? '#downloads'
+					: `${home}${defaultOs ? `?os=${defaultOs}` : ''}#downloads`
+			}
 		>
 			{es ? 'Descargas' : 'Downloads'}
 		</a>

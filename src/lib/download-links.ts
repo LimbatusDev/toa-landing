@@ -17,9 +17,16 @@ const genericLabel = hero?.textContent ?? '';
 const controls = document.querySelectorAll<HTMLInputElement>(
   '#downloads input[type=radio]',
 );
+const defaultOs =
+  document.querySelector<HTMLElement>('[data-default-os]')?.dataset.defaultOs;
+const keyboards = document.querySelectorAll<HTMLInputElement>(
+  'input[name=keyboard]',
+);
 
-function sync(changed = false) {
+function sync(input?: HTMLInputElement) {
   const url = new URL(location.href);
+  const changed = input?.name === 'os' || input?.name === 'cpu';
+  if (input?.name === 'keyboard') url.searchParams.set('keyboard', input.value);
   const selected =
     changed || url.searchParams.has('os') || url.searchParams.has('arch');
   const value = (name: string) =>
@@ -27,7 +34,8 @@ function sync(changed = false) {
       ?.value;
   const system =
     section?.dataset.platform ??
-    (changed ? value('os') : url.searchParams.get('os'));
+    (changed ? value('os') : url.searchParams.get('os')) ??
+    defaultOs;
   const cpu = changed ? value('cpu') : url.searchParams.get('arch');
   const os = platforms.find((id) => id === system) ?? detected ?? 'linux';
   const arch =
@@ -38,6 +46,12 @@ function sync(changed = false) {
     for (const input of controls) {
       input.checked = input.value === (input.name === 'os' ? os : arch);
     }
+    // The PC keyboard covers both Linux and Windows. Keep the download choice intact.
+    const keyboard = url.searchParams.get('keyboard');
+    const mac = keyboard === 'macos' || (keyboard !== 'pc' && os === 'macos');
+    for (const radio of keyboards) {
+      radio.checked = radio.value === (mac ? 'macos' : 'pc');
+    }
   }
   if (hero) {
     hero.textContent =
@@ -46,8 +60,9 @@ function sync(changed = false) {
         : genericLabel;
   }
 
-  function apply(target: URL, platform: string) {
-    if (selected) target.searchParams.set('os', platform);
+  function apply(target: URL, platform: string, fallback?: string) {
+    const choice = selected ? platform : fallback;
+    if (choice) target.searchParams.set('os', choice);
     else target.searchParams.delete('os');
     if (selected && platform !== 'macos') target.searchParams.set('arch', arch);
     else target.searchParams.delete('arch');
@@ -67,27 +82,23 @@ function sync(changed = false) {
     const target = new URL(link.href);
     if (link.hreflang || target.pathname === url.pathname)
       target.search = url.search;
-    else apply(target, link.dataset.platform ?? os);
+    else apply(target, link.dataset.platform ?? os, link.dataset.defaultOs);
     if (link.search !== target.search) link.search = target.search;
   }
 }
 
 sync();
-const macKeyboard = document.querySelector<HTMLInputElement>(
-  'input[name=keyboard][value=macos]',
-);
-if (
-  macKeyboard &&
-  (new URLSearchParams(location.search).get('os') ?? detected) === 'macos'
-)
-  macKeyboard.checked = true;
+for (const radio of keyboards) {
+  radio.addEventListener('change', () => sync(radio));
+}
 window.addEventListener('popstate', () => sync());
 for (const group of document.querySelectorAll('#downloads .options')) {
   let active = group.querySelector('input:checked')!.closest('label')!;
   group.addEventListener('change', (event) => {
-    const next = (event.target as HTMLInputElement).closest('label')!;
+    const input = event.target as HTMLInputElement;
+    const next = input.closest('label')!;
     moveSelection(active, next);
     active = next;
-    sync(true);
+    sync(input);
   });
 }
