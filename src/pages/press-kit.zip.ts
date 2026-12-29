@@ -11,15 +11,26 @@ export const GET: APIRoute = async ({ site }) => {
     ),
     'screenshots/library.webp': await readFile('public/player.webp'),
   };
-  for (const { file } of logos) {
-    files[`logos/${file}`] = await readFile(`public/brand/${file}`);
+  async function addFiles(source: string, folder: string, names: string[]) {
+    const contents = await Promise.all(
+      names.map((name) => readFile(`${source}/${name}`)),
+    );
+    // Insert in input order regardless of which read finished first.
+    names.forEach((name, index) => {
+      files[`${folder}/${name}`] = contents[index];
+    });
   }
+
+  await addFiles(
+    'public/brand',
+    'logos',
+    logos.map(({ file }) => file),
+  );
   const directory = 'src/assets/screenshots';
-  for (const file of (await readdir(directory)).sort()) {
-    if (file.endsWith('.png')) {
-      files[`screenshots/${file}`] = await readFile(`${directory}/${file}`);
-    }
-  }
+  const screenshots = (await readdir(directory))
+    .filter((file) => file.endsWith('.png'))
+    .sort();
+  await addFiles(directory, 'screenshots', screenshots);
   // The source images are already compressed. Keep the archive reproducible.
   const archive = zipSync(files, { level: 0, mtime: new Date(2026, 0, 1) });
   return new Response(archive, {
