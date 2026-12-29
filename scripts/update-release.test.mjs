@@ -15,16 +15,27 @@ const previous = {
   history: [{ version: '1.0.0', date: '2026-01-01' }],
 };
 
-const files = ['SHA256SUMS', ...packagesFor('1.1.0').map(({ file }) => file)];
+function filesFor(version) {
+  return ['SHA256SUMS', ...packagesFor(version).map(({ file }) => file)];
+}
 
-function mockDistribution(t, filenames = files, older = []) {
-  const { Response } = globalThis;
-  const release = {
-    tag_name: 'v1.1.0',
-    published_at: '2026-01-02T12:00:00Z',
+const files = filesFor('1.1.0');
+
+function makeRelease({
+  version = '1.1.0',
+  date = '2026-01-02T12:00:00Z',
+  filenames = filesFor(version),
+} = {}) {
+  return {
+    tag_name: `v${version}`,
+    published_at: date,
     body: 'New release.\r\n\r\n- **Faster** playback.\r\n',
     assets: filenames.map((name) => ({ name, state: 'uploaded', size: 100 })),
   };
+}
+
+function mockDistribution(t, release = makeRelease(), older = []) {
+  const { Response } = globalThis;
   t.mock.method(globalThis, 'fetch', async (url) => {
     if (url.endsWith('/releases?per_page=100&page=1'))
       return Response.json([release], {
@@ -61,7 +72,7 @@ test('saves GitHub notes, backfills older entries and updates a tag in place', a
     published_at: '2026-01-01T10:00:00Z',
     body: 'First release.',
   };
-  const release = mockDistribution(t, files, [first]);
+  const release = mockDistribution(t, makeRelease(), [first]);
   const next = await refresh(previous);
   assert.deepEqual(next.history, [
     {
@@ -88,7 +99,7 @@ test('includes skipped stable releases once in publication order across pages', 
     published_at: '2026-01-02T08:00:00Z',
     body: 'Intermediate release.',
   };
-  mockDistribution(t, files, [
+  mockDistribution(t, makeRelease(), [
     { ...intermediate, tag_name: 'v2.0.0', draft: true },
     { ...intermediate, tag_name: 'v1.2.0', prerelease: true },
     { ...intermediate, tag_name: 'nightly' },
@@ -110,8 +121,57 @@ test('includes skipped stable releases once in publication order across pages', 
   assert.deepEqual(next.history.at(-1), previous.history[0]);
 });
 
+test('a later maintenance release leads the changelog without replacing the recommended packages', async (t) => {
+  const recommended = makeRelease({ version: '0.2.0' });
+  const backport = makeRelease({
+    version: '0.1.2',
+    date: '2026-01-03T12:00:00Z',
+  });
+  mockDistribution(t, backport, [recommended]);
+  const current = {
+    ...previous,
+    version: '0.2.0',
+    files: filesFor('0.2.0').sort(),
+    history: [{ version: '0.2.0', date: recommended.published_at }],
+  };
+  const next = await refresh(current);
+  assert.equal(next.version, current.version);
+  assert.deepEqual(next.files, current.files);
+  assert.deepEqual(
+    next.history.map(({ version }) => version),
+    ['0.1.2', '0.2.0'],
+  );
+  assert.deepEqual(await refresh(next), next);
+});
+
+test('validates only the numerically highest stable version, even on a later page', async (t) => {
+  const recommended = makeRelease({ version: '1.10.0' });
+  const backport = makeRelease({
+    version: '1.9.1',
+    date: '2026-01-03T12:00:00Z',
+    filenames: [],
+  });
+  mockDistribution(t, backport, [recommended]);
+  assert.equal((await refresh(previous)).version, '1.10.0');
+  recommended.assets.shift();
+  await assert.rejects(
+    refresh(previous),
+    /Incomplete Toa release v1\.10\.0.*SHA256SUMS/,
+  );
+});
+
+test('rejects downgrades when a fresh listing omits the recommended version', async (t) => {
+  const release = mockDistribution(t);
+  const current = await refresh(previous);
+  Object.assign(
+    release,
+    makeRelease({ version: '1.0.1', date: '2026-01-03T12:00:00Z' }),
+  );
+  await assert.rejects(refresh(current), /Refusing to downgrade/);
+});
+
 test('a single valid DEB cannot replace a complete Linux release', async (t) => {
-  mockDistribution(t, ['toa_1.1.0_arm64.deb']);
+  mockDistribution(t, makeRelease({ filenames: ['toa_1.1.0_arm64.deb'] }));
   await assert.rejects(refresh(previous), /Incomplete Toa release/);
   assert.equal(previous.files.length, 7);
 });
@@ -139,7 +199,12 @@ test('rejects empty and unfinished uploads on the current tag', async (t) => {
 });
 
 test('a release without any matching binary cannot replace the download list', async (t) => {
-  mockDistribution(t, ['docs.zip', 'SHA256SUMS', 'Toa-1.0.0-arm64.dmg']);
+  mockDistribution(
+    t,
+    makeRelease({
+      filenames: ['docs.zip', 'SHA256SUMS', 'Toa-1.0.0-arm64.dmg'],
+    }),
+  );
   await assert.rejects(refresh(previous), /Incomplete Toa release/);
 });
 

@@ -5,6 +5,7 @@ import { packagesFor } from '../src/lib/release.ts';
 import saved from '../src/lib/release.json' with { type: 'json' };
 
 const semver = /^\d+\.\d+\.\d+$/;
+const compareVersions = new Intl.Collator('en', { numeric: true }).compare;
 const api = 'https://api.github.com/repos';
 const releases = `${api}/LimbatusDev/toa-player/releases`;
 const raw = 'https://raw.githubusercontent.com';
@@ -51,7 +52,7 @@ const registries = {
     return (await response.json())
       .map(({ name }) => name)
       .filter((name) => semver.test(name))
-      .sort((a, b) => b.localeCompare(a, 'en', { numeric: true }))[0];
+      .sort((a, b) => compareVersions(b, a))[0];
   },
 };
 
@@ -74,7 +75,7 @@ async function publishedReleases() {
   return published.sort(
     (a, b) =>
       Date.parse(b.published_at) - Date.parse(a.published_at) ||
-      b.tag_name.localeCompare(a.tag_name, 'en', { numeric: true }),
+      compareVersions(b.tag_name, a.tag_name),
   );
 }
 
@@ -109,8 +110,18 @@ export async function refresh(previous) {
       'Invalid or unpublished Toa release; keeping previous snapshot',
     );
   }
-  // Older releases may predate platforms in the current package lineup.
-  const { version, files } = validateDownloads(latest);
+
+  // A maintenance release can be published after a higher stable version.
+  const recommended = published.reduce((best, release) =>
+    compareVersions(release.tag_name, best.tag_name) > 0 ? release : best,
+  );
+  if (compareVersions(recommended.tag_name, `v${previous.version}`) < 0) {
+    throw new Error(
+      `Refusing to downgrade Toa from v${previous.version} to ${recommended.tag_name}; keeping previous snapshot`,
+    );
+  }
+  const { version, files } = validateDownloads(recommended);
+
   const entries = new Map();
   for (const release of published) {
     const tag = release.tag_name.slice(1);

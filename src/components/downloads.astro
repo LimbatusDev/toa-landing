@@ -46,6 +46,7 @@ interface Props {
 const { lang, os } = Astro.props;
 const es = lang === 'es';
 const releases = `${repo}/releases`;
+const recommended = history.find((entry) => entry.version === version);
 const osIcons = { linux: siLinux, macos: siApple, windows: null };
 const fileIcons = new Map([
 	['Ubuntu', siUbuntu],
@@ -94,7 +95,7 @@ const windowsAvailable = downloads.some((pkg) => pkg.os === 'windows');
 	data-platform={os}
 	aria-labelledby="download-title"
 >
-	<UpgradeNotice {lang} entry={history[0]} />
+	{recommended && <UpgradeNotice {lang} entry={recommended} />}
 	<div class="choices">
 		<h2 id="download-title">
 			{os && !availableSystems.has(os) ? (
