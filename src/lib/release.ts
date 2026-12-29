@@ -57,10 +57,16 @@ export function packagesFor(version: string) {
   ]);
 }
 
-export const { version, history, managers } = saved;
-export const releaseUrl = `${repo}/releases/download/v${version}`;
-const files = new Set(saved.files);
-export const downloads = packagesFor(version).filter(({ file }) =>
+export const { managers } = saved;
+export const history: { version: string; date: string; notes: string }[] =
+  saved.history;
+export const recommended = history.find(
+  (entry) => entry.version === saved.version,
+);
+export const version = recommended?.version;
+export const releaseUrl = `${repo}/releases/download/v${saved.version}`;
+const files = new Set<string>(saved.files);
+export const downloads = packagesFor(saved.version).filter(({ file }) =>
   files.has(file),
 );
 export const checksums = files.has('SHA256SUMS') && `${releaseUrl}/SHA256SUMS`;

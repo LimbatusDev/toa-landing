@@ -23,10 +23,10 @@ import {
 	aurUrl,
 	checksums,
 	downloads,
-	history,
 	managers as versions,
 	managerSystems,
 	platforms,
+	recommended,
 	releaseUrl,
 	repo,
 	systems,
@@ -46,7 +46,6 @@ interface Props {
 const { lang, os } = Astro.props;
 const es = lang === 'es';
 const releases = `${repo}/releases`;
-const recommended = history.find((entry) => entry.version === version);
 const osIcons = { linux: siLinux, macos: siApple, windows: null };
 const fileIcons = new Map([
 	['Ubuntu', siUbuntu],
@@ -107,12 +106,14 @@ const windowsAvailable = downloads.some((pkg) => pkg.os === 'windows');
 				</>
 			)}
 		</h2>
-		<p class="lead">
-			<a class="text-link" href={`${pathFor(lang, 'changelog')}#v${version}`}>
-				{es ? `Novedades de v${version}` : `v${version} release notes`}{' '}
-				<ArrowUpRight size={17} />
-			</a>
-		</p>
+		{recommended && (
+			<p class="lead">
+				<a class="text-link" href={`${pathFor(lang, 'changelog')}#v${version}`}>
+					{es ? `Novedades de v${version}` : `v${version} release notes`}{' '}
+					<ArrowUpRight size={17} />
+				</a>
+			</p>
+		)}
 		{!os && (
 			<fieldset>
 				<legend>{es ? 'Sistema operativo' : 'Operating system'}</legend>
@@ -289,9 +290,13 @@ const windowsAvailable = downloads.some((pkg) => pkg.os === 'windows');
 							})}
 							{!available.length && (
 								<p class="note">
-									{es
-										? `Toa v${version} aún no tiene descarga directa para ${systems[id]}`
-										: `No direct download for ${systems[id]} in Toa v${version}`}
+									{!version
+										? es
+											? 'Las descargas directas no están disponibles temporalmente'
+											: 'Direct downloads are temporarily unavailable'
+										: es
+											? `Toa v${version} aún no tiene descarga directa para ${systems[id]}`
+											: `No direct download for ${systems[id]} in Toa v${version}`}
 									{id === 'linux' || (id === 'windows' && windowsAvailable)
 										? ` (${cpu.label})`
 										: ''}
@@ -341,7 +346,7 @@ const windowsAvailable = downloads.some((pkg) => pkg.os === 'windows');
 								</span>
 								<ArrowUpRight size={21} />
 							</a>
-							{published && published !== version && (
+							{published && version && published !== version && (
 								<p class="hint">
 									{es
 										? `Este gestor aún no ofrece la versión ${version}.`

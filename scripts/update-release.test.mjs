@@ -34,7 +34,12 @@ function makeRelease({
   };
 }
 
-function mockDistribution(t, release = makeRelease(), older = []) {
+function mockDistribution(
+  t,
+  release = makeRelease(),
+  older = [],
+  tagStatus = 200,
+) {
   const { Response } = globalThis;
   t.mock.method(globalThis, 'fetch', async (url) => {
     if (url.endsWith('/releases?per_page=100&page=1'))
@@ -43,6 +48,13 @@ function mockDistribution(t, release = makeRelease(), older = []) {
       });
     if (url.endsWith('/releases?per_page=100&page=2'))
       return Response.json(older);
+    if (url.includes('/releases/tags/')) {
+      const tag_name = url.split('/').at(-1);
+      return Response.json(
+        { tag_name, draft: false, prerelease: false },
+        { status: tagStatus },
+      );
+    }
     if (url.includes('aur.archlinux.org'))
       return new Response(null, { status: 503 });
     if (url.endsWith('.rb')) return new Response('  version "1.1.0"');
@@ -115,10 +127,63 @@ test('includes skipped stable releases once in publication order across pages', 
   assert.equal(next.version, '1.1.0');
   assert.deepEqual(
     next.history.map(({ version }) => version),
-    ['1.1.0', '1.0.2', '1.0.1', '1.0.0'],
+    ['1.1.0', '1.0.2', '1.0.1'],
   );
   assert.equal(next.history[2].notes, intermediate.body);
-  assert.deepEqual(next.history.at(-1), previous.history[0]);
+});
+
+test('drops deleted releases, drafts and prereleases from previously published history', async (t) => {
+  const older = ['1.0.0', '1.0.1', '1.0.2'].map((version) =>
+    makeRelease({ version, date: '2026-01-01T12:00:00Z' }),
+  );
+  mockDistribution(t, makeRelease(), older);
+  const current = await refresh(previous);
+  assert.equal(current.history.length, 4);
+  older.pop();
+  older[0].draft = true;
+  older[1].prerelease = true;
+  const next = await refresh(current);
+  assert.deepEqual(next.history, [current.history[0]]);
+  assert.deepEqual(next.files, current.files);
+});
+
+test('removing the most recent maintenance release can move the changelog date back', async (t) => {
+  const backport = makeRelease({
+    version: '1.0.1',
+    date: '2026-01-03T12:00:00Z',
+  });
+  mockDistribution(t, backport, [makeRelease()]);
+  const current = await refresh(previous);
+  assert.equal(current.history[0].version, '1.0.1');
+  backport.draft = true;
+  const next = await refresh(current);
+  assert.deepEqual(next.history, [current.history[1]]);
+  assert.equal(next.version, '1.1.0');
+});
+
+test('a confirmed withdrawal removes the recommendation without promoting an older build', async (t) => {
+  const older = [
+    makeRelease({ version: '1.0.0', date: '2026-01-01T12:00:00Z' }),
+  ];
+  const release = mockDistribution(t, makeRelease(), older, 404);
+  const current = await refresh(previous);
+  release.draft = true;
+  const withdrawn = await refresh(current);
+  assert.equal(withdrawn.version, current.version);
+  assert.deepEqual(withdrawn.files, []);
+  assert.deepEqual(withdrawn.history, [current.history[1]]);
+  older.pop();
+  const empty = await refresh(withdrawn);
+  assert.deepEqual(empty.history, []);
+  release.draft = false;
+  assert.deepEqual((await refresh(empty)).files, current.files);
+});
+
+test('a failed tag lookup cannot confirm a withdrawal', async (t) => {
+  const release = mockDistribution(t, makeRelease(), [], 503);
+  const current = await refresh(previous);
+  release.draft = true;
+  await assert.rejects(refresh(current), /releases\/tags\/v1\.1\.0: HTTP 503/);
 });
 
 test('a later maintenance release leads the changelog without replacing the recommended packages', async (t) => {

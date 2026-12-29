@@ -41,7 +41,9 @@ The site builds from [release.json](src/lib/release.json) without making network
 
 Before replacing the snapshot, the updater requires every file listed by `packagesFor(version)` and `SHA256SUMS` to be uploaded and nonempty. If the player changes its package lineup, update `packagesFor` to match. Registry outages keep the last confirmed version; a missing registry package is marked pending.
 
-The updater reads every page of stable GitHub releases, including intermediate versions and edits to older notes. The changelog and RSS feeds follow publication dates. Downloads and upgrade notices use the highest stable version, even when a maintenance release arrives later. The updater validates packages only for that version and rejects downgrades. Run `node --test scripts/update-release.test.mjs` to check the updater.
+The updater rebuilds the changelog and RSS feeds from every page of public, stable GitHub releases in publication order. Deleted releases, drafts and prereleases drop out on the next successful sync.
+
+Downloads and upgrade notices use the highest stable version, even when a maintenance release arrives later. If the recommendation disappears, the updater checks its tag directly. A confirmed withdrawal hides direct downloads until that version or a higher one is published with all required files. If the listing conflicts with the tag or a request fails, the updater keeps the previous snapshot. Run `node --test scripts/update-release.test.mjs` to check the updater.
 
 The changelog and its feeds (`/changelog/rss.xml` and `/es/changelog/rss.xml`) share [release summaries and upgrade notices](src/lib/release-notes.ts). Add Spanish summaries there; releases without translations use the original opening paragraph. Use a GitHub `WARNING`, `CAUTION` or `IMPORTANT` alert in release notes to highlight an upgrade warning before downloading.
 

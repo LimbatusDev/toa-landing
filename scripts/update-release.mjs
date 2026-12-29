@@ -99,29 +99,43 @@ function validateDownloads(release) {
   return { version, files: [...files].sort() };
 }
 
+async function recommendedDownloads(published, previousVersion) {
+  // A maintenance release can be published after a higher stable version.
+  const recommended = published.reduce(
+    (best, release) =>
+      !best || compareVersions(release.tag_name, best.tag_name) > 0
+        ? release
+        : best,
+    null,
+  );
+  const previousTag = `v${previousVersion}`;
+  if (recommended && compareVersions(recommended.tag_name, previousTag) >= 0) {
+    return validateDownloads(recommended);
+  }
+
+  // A stale listing can omit the recommended tag. Verify it independently
+  // before removing its links, and retain the version as a floor on recovery.
+  const response = await request(`${releases}/tags/${previousTag}`, true);
+  if (response) {
+    const release = await response.json();
+    if (!release.draft && !release.prerelease) {
+      const reason = recommended
+        ? `Refusing to downgrade Toa from ${previousTag} to ${recommended.tag_name}`
+        : 'Invalid or unpublished Toa release';
+      throw new Error(`${reason}; keeping previous snapshot`);
+    }
+  }
+  return { version: previousVersion, files: [] };
+}
+
 export async function refresh(previous) {
   const published = await publishedReleases();
-  const latest = published[0];
-  if (
-    !latest ||
-    Date.parse(latest.published_at) < Date.parse(previous.history[0]?.date)
-  ) {
-    throw new Error(
-      'Invalid or unpublished Toa release; keeping previous snapshot',
-    );
-  }
-
-  // A maintenance release can be published after a higher stable version.
-  const recommended = published.reduce((best, release) =>
-    compareVersions(release.tag_name, best.tag_name) > 0 ? release : best,
+  const { version, files } = await recommendedDownloads(
+    published,
+    previous.version,
   );
-  if (compareVersions(recommended.tag_name, `v${previous.version}`) < 0) {
-    throw new Error(
-      `Refusing to downgrade Toa from v${previous.version} to ${recommended.tag_name}; keeping previous snapshot`,
-    );
-  }
-  const { version, files } = validateDownloads(recommended);
 
+  // The complete, date-sorted listing is authoritative, including removals.
   const entries = new Map();
   for (const release of published) {
     const tag = release.tag_name.slice(1);
@@ -133,12 +147,7 @@ export async function refresh(previous) {
       });
     }
   }
-  for (const entry of previous.history) {
-    if (!entries.has(entry.version)) entries.set(entry.version, entry);
-  }
-  const history = [...entries.values()].sort(
-    (a, b) => Date.parse(b.date) - Date.parse(a.date),
-  );
+  const history = [...entries.values()];
 
   // Keep the last confirmed value for each registry independently on outages.
   const managers = { ...previous.managers };

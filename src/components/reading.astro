@@ -36,6 +36,13 @@ const releases = `${repo}/releases`;
 </div>
 <div class="wrap reading-grid">
 	<article class:list={{ timeline }}>
+		{page.slug === 'changelog' && !history.length && (
+			<p>
+				{es
+					? 'No hay versiones publicadas.'
+					: 'There are no published releases.'}
+			</p>
+		)}
 		{page.slug === 'changelog' ? (
 			history.map((entry, i) => (
 				<section id={`v${entry.version}`}>
@@ -91,7 +98,7 @@ const releases = `${repo}/releases`;
 		)}
 	</article>
 	<aside>
-		<h2>Toa v{version}</h2>
+		<h2>{version ? `Toa v${version}` : 'Toa'}</h2>
 		{guide?.slug.startsWith('install-') ? (
 			<a data-platform="linux" href={pathFor(lang, 'linux')}>
 				{es ? 'Descargas para Linux' : 'Linux downloads'}{' '}
