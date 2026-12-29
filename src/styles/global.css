@@ -94,7 +94,8 @@ body {
 .reading-grid pre {
   padding: 18px;
   background: #161e58;
-  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
   border-radius: 12px;
   margin-top: 20px;
 }
