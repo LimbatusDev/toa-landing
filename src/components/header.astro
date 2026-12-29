@@ -34,8 +34,16 @@ const home = pathFor(lang);
 		<a href={`${home}#explore`}>{es ? 'Galería' : 'Explore'}</a>
 		<a href={`${home}#features`}>{es ? 'Funciones' : 'Features'}</a>
 		<a href={`${home}#privacy`}>{es ? 'Privacidad' : 'Privacy'}</a>
-		<a href={pathFor(lang, 'guides')}>{es ? 'Guías' : 'Guides'}</a>
 		<a
+			href={pathFor(lang, 'guides')}
+			aria-current={slug.startsWith('guides') ? 'page' : undefined}
+		>
+			{es ? 'Guías' : 'Guides'}
+		</a>
+		<a
+			aria-current={
+				platforms.some((os) => os === slug) ? 'location' : undefined
+			}
 			href={
 				platforms.some((os) => os === slug) ? '#downloads' : `${home}#downloads`
 			}
@@ -118,10 +126,30 @@ const home = pathFor(lang);
 	nav a,
 	.language {
 		padding: 10px 0;
+		transition: color 180ms;
 	}
 	nav a:hover,
+	nav a[aria-current],
 	.language:hover {
 		color: var(--cyan);
+	}
+	@media (min-width: 901px) {
+		nav a {
+			position: relative;
+		}
+		nav a::after {
+			content: '';
+			position: absolute;
+			inset: auto 0 3px;
+			height: 2px;
+			border-radius: 50%;
+			background: var(--cyan);
+			scale: 0 1;
+			transition: scale 260ms var(--flow);
+		}
+		nav a:is(:hover, :focus-visible, [aria-current])::after {
+			scale: 1;
+		}
 	}
 	.tools {
 		gap: 18px;
@@ -200,6 +228,14 @@ const home = pathFor(lang);
 		}
 		header:has(.menu[aria-expanded='true']) nav {
 			display: flex;
+			transform-origin: top right;
+			animation: open-menu 230ms var(--flow);
+		}
+		@keyframes open-menu {
+			from {
+				opacity: 0;
+				transform: translateY(-8px) scale(0.96);
+			}
 		}
 	}
 </style>

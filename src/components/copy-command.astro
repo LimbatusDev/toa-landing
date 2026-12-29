@@ -1,0 +1,104 @@
+---
+import { Check, Copy } from 'lucide-react';
+import type { Lang } from '../lib/pages';
+
+interface Props {
+	lang: Lang;
+	command: string;
+}
+const { lang, command } = Astro.props;
+---
+
+<button
+	class="copy"
+	aria-label={`${lang === 'es' ? 'Copiar comando' : 'Copy command'}: ${command}`}
+>
+	<code>{command}</code>
+	<Copy size={17} />
+	<Check size={17} />
+	<span aria-live="polite"></span>
+</button>
+<script>
+	const es = document.documentElement.lang === 'es';
+	document.querySelectorAll<HTMLButtonElement>('.copy').forEach((copy) => {
+		const command = copy.querySelector('code')!;
+		const status = copy.querySelector('span')!;
+		let reset: number;
+		copy.addEventListener('click', async () => {
+			try {
+				await navigator.clipboard.writeText(command.textContent);
+				copy.classList.add('copied');
+				status.textContent = es ? 'Copiado' : 'Copied';
+			} catch {
+				copy.classList.remove('copied');
+				window.getSelection()?.selectAllChildren(command);
+				status.textContent = es ? 'Selecciona y copia' : 'Select and copy';
+			}
+			clearTimeout(reset);
+			reset = window.setTimeout(() => {
+				copy.classList.remove('copied');
+				status.textContent = '';
+			}, 2500);
+		});
+	});
+</script>
+<style>
+	.copy {
+		display: flex;
+		align-items: center;
+		position: relative;
+		width: 100%;
+		gap: 12px;
+		color: var(--pale);
+		text-align: left;
+		font-size: 15px;
+		padding: 18px;
+		background: #161e58;
+		border-radius: 12px;
+		margin-top: 20px;
+	}
+	:global(.manager) .copy {
+		width: calc(100% - 45px);
+		margin: 0 0 0 45px;
+		padding: 10px 0;
+		background: none;
+	}
+	.copy + .copy {
+		border-top: 1px dashed var(--line);
+	}
+	code {
+		flex: 1;
+		min-width: 0;
+		white-space: pre-wrap;
+		overflow-wrap: anywhere;
+		user-select: all;
+	}
+	span:not(:empty) {
+		position: absolute;
+		right: 0;
+		bottom: 90%;
+		border-radius: 24px;
+		padding: 4px 13px;
+		background: var(--cream);
+		color: var(--night);
+		font-weight: 650;
+		animation: confirm 250ms var(--spring);
+	}
+	.copy:hover,
+	.copied {
+		color: var(--cyan);
+	}
+	.copy:not(.copied) :global(svg:last-of-type),
+	.copied :global(svg:first-of-type) {
+		display: none;
+	}
+	.copied :global(svg) {
+		animation: confirm 300ms var(--spring);
+	}
+	@keyframes confirm {
+		from {
+			opacity: 0;
+			transform: translateY(4px) scale(0.72);
+		}
+	}
+</style>

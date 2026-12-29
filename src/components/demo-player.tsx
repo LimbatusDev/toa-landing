@@ -1,6 +1,14 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import {
-  AudioLines,
+  AnimatePresence,
+  motion,
+  useInView,
+  useIsPresent,
+  useMotionTemplate,
+  useMotionValue,
+  useReducedMotion,
+} from 'motion/react';
+import {
   ListMusic,
   MicVocal,
   Pause,
@@ -13,12 +21,14 @@ import {
 } from 'lucide-react';
 import '../styles/player.css';
 import type { Lang } from '../lib/pages';
+import { connectSpectrum } from '../lib/spectrum';
 
 // Each line spans one bar of its instrumental backing track.
 const tracks = [
   {
     title: 'By the Water',
     artist: 'Elio Cruz',
+    glow: '#fc883c',
     seconds: 24,
     lines: [
       'Meet me by the water',
@@ -34,6 +44,7 @@ const tracks = [
   {
     title: 'In the Blue',
     artist: 'Luna Sol',
+    glow: '#00baff',
     seconds: 20,
     lines: [
       'A boat without a name',
@@ -49,6 +60,7 @@ const tracks = [
   {
     title: 'Dancing in the Dark',
     artist: 'Canto Sur',
+    glow: '#f23923',
     seconds: 16,
     lines: [
       'Lights out on the corner',
@@ -64,6 +76,7 @@ const tracks = [
   {
     title: 'Into the Hills',
     artist: 'Monte Claro',
+    glow: '#53cb91',
     seconds: 28,
     lines: [
       'We left before the morning',
@@ -120,10 +133,48 @@ const labels = {
   },
 };
 
+const cover = {
+  enter: (direction: number) => ({
+    opacity: 0,
+    x: direction * 42,
+    rotate: direction * 7,
+  }),
+  center: { opacity: 1, x: 0, rotate: 0 },
+  exit: (direction: number) => ({
+    opacity: 0,
+    x: direction * -48,
+    rotate: direction * -8,
+  }),
+};
+
+function Panel({ children }: { children: ReactNode }) {
+  const present = useIsPresent();
+  const reduced = useReducedMotion();
+  return (
+    <motion.div
+      inert={!present}
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: reduced ? 0 : 0.18 }}
+    >
+      {children}
+    </motion.div>
+  );
+}
+
 export default function DemoPlayer({ lang }: { lang: Lang }) {
   const t = labels[lang];
   const audio = useRef<HTMLAudioElement>(null);
+  const spectrum = useRef<ReturnType<typeof connectSpectrum>>(undefined);
+  const seekBar = useRef<HTMLDivElement>(null);
+  const visible = useInView(seekBar);
+  const reduced = useReducedMotion();
+  const position = useMotionValue(0);
+  const clipPath = useMotionTemplate`inset(0 calc(100% - ${position}%) 0 0)`;
+  const left = useMotionTemplate`${position}%`;
   const [index, setIndex] = useState(0);
+  const [direction, setDirection] = useState(1);
   const [time, setTime] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [lyrics, setLyrics] = useState(false);
@@ -137,17 +188,43 @@ export default function DemoPlayer({ lang }: { lang: Lang }) {
     track.lines.length - 1,
   );
 
-  function play(next: number) {
+  useEffect(() => () => spectrum.current?.dispose(), []);
+
+  // Native timeupdate drives the clock, lyrics and accessible range. Only the
+  // visible wave needs frame-accurate updates, outside React's render cycle.
+  useEffect(() => {
+    if (!playing || !visible || reduced) return;
+    const player = audio.current!;
+    let frame: number;
+    function tick() {
+      position.set(Math.min(100, (player.currentTime / track.seconds) * 100));
+      frame = requestAnimationFrame(tick);
+    }
+    tick();
+    return () => cancelAnimationFrame(frame);
+  }, [playing, visible, reduced, position, track]);
+
+  function play(next: number, step = Math.sign(next - index)) {
     const player = audio.current!;
     setFailed(false);
     if (next !== index || player.error) {
+      setDirection(step);
       setIndex(next);
       setTime(0);
+      position.set(0);
       player.src = `/audio/${next}.mp3`;
     }
     player.play().catch((error: Error) => {
       if (error.name !== 'AbortError') setFailed(true);
     });
+    try {
+      if (!reduced) spectrum.current ??= connectSpectrum(player);
+      void spectrum.current?.resume().catch(() => {
+        // Audio analysis is optional; playback can continue without it.
+      });
+    } catch {
+      // Some browsers limit the number of active audio contexts.
+    }
   }
 
   function toggle() {
@@ -158,6 +235,7 @@ export default function DemoPlayer({ lang }: { lang: Lang }) {
   function seek(seconds: number) {
     audio.current!.currentTime = seconds;
     setTime(seconds);
+    position.set((seconds / track.seconds) * 100);
   }
 
   return (
@@ -170,7 +248,11 @@ export default function DemoPlayer({ lang }: { lang: Lang }) {
         muted={muted}
         onPlaying={() => setPlaying(true)}
         onPause={() => setPlaying(false)}
-        onTimeUpdate={(e) => setTime(e.currentTarget.currentTime)}
+        onTimeUpdate={(e) => {
+          const seconds = e.currentTarget.currentTime;
+          setTime(seconds);
+          position.set(Math.min(100, (seconds / track.seconds) * 100));
+        }}
         onEnded={() => {
           if (index < tracks.length - 1) play(index + 1);
           else seek(0);
@@ -178,27 +260,45 @@ export default function DemoPlayer({ lang }: { lang: Lang }) {
       />
       <div className="deck">
         <div className="sleeve" aria-hidden="true">
-          <div className={playing ? 'vinyl spinning' : 'vinyl'} />
-          <img
-            key={index}
-            src={`/covers/${index}.webp`}
-            width="520"
-            height="520"
-            loading="lazy"
-            alt=""
+          <motion.div
+            className="glow"
+            initial={false}
+            animate={{ backgroundColor: track.glow }}
+            transition={{ duration: reduced ? 0 : 0.6 }}
           />
+          <div className="record" key={index}>
+            <div className={playing ? 'vinyl spinning' : 'vinyl'} />
+          </div>
+          <AnimatePresence initial={false} custom={direction}>
+            <motion.img
+              key={index}
+              custom={direction}
+              variants={cover}
+              initial={reduced ? false : 'enter'}
+              animate="center"
+              exit={reduced ? 'center' : 'exit'}
+              transition={{
+                duration: reduced ? 0 : 0.36,
+                ease: [0.22, 1, 0.36, 1],
+              }}
+              src={`/covers/${index}.webp`}
+              width="520"
+              height="520"
+              loading="lazy"
+              alt=""
+            />
+          </AnimatePresence>
         </div>
         <div aria-live="polite">
-          <h3>{track.title}</h3>
-          <p>{track.artist}</p>
+          <div className="track-info" key={index}>
+            <h3>{track.title}</h3>
+            <p>{track.artist}</p>
+          </div>
         </div>
-        <div className="seek">
+        <div className="seek" ref={seekBar}>
           <div className="wave" />
-          <div
-            className="wave filled"
-            style={{ clipPath: `inset(0 ${100 - progress * 100}% 0 0)` }}
-          />
-          <span className="playhead" style={{ left: `${progress * 100}%` }} />
+          <motion.div className="wave filled" style={{ clipPath }} />
+          <motion.span className="playhead" style={{ left }} />
           <input
             type="range"
             min="0"
@@ -224,7 +324,9 @@ export default function DemoPlayer({ lang }: { lang: Lang }) {
           </button>
           <button
             aria-label={t.previous}
-            onClick={() => play((index + tracks.length - 1) % tracks.length)}
+            onClick={() =>
+              play((index + tracks.length - 1) % tracks.length, -1)
+            }
           >
             <SkipBack fill="currentColor" />
           </button>
@@ -233,15 +335,17 @@ export default function DemoPlayer({ lang }: { lang: Lang }) {
             aria-label={playing ? t.pause : t.play}
             onClick={toggle}
           >
-            {playing ? (
-              <Pause fill="currentColor" />
-            ) : (
-              <Play fill="currentColor" />
-            )}
+            <span key={String(playing)}>
+              {playing ? (
+                <Pause fill="currentColor" />
+              ) : (
+                <Play fill="currentColor" />
+              )}
+            </span>
           </button>
           <button
             aria-label={t.next}
-            onClick={() => play((index + 1) % tracks.length)}
+            onClick={() => play((index + 1) % tracks.length, 1)}
           >
             <SkipForward fill="currentColor" />
           </button>
@@ -256,69 +360,91 @@ export default function DemoPlayer({ lang }: { lang: Lang }) {
       </div>
       <div className="collection">
         <div className="switch" role="group" aria-label={t.view}>
-          <button aria-pressed={!lyrics} onClick={() => setLyrics(false)}>
-            <ListMusic size={21} /> {t.library}
-          </button>
-          <button aria-pressed={lyrics} onClick={() => setLyrics(true)}>
-            <MicVocal size={19} /> {t.lyrics}
-          </button>
+          {[false, true].map((showLyrics) => (
+            <button
+              key={String(showLyrics)}
+              aria-pressed={lyrics === showLyrics}
+              onClick={() => setLyrics(showLyrics)}
+            >
+              {lyrics === showLyrics && (
+                <motion.span
+                  className="selection"
+                  layoutId={reduced ? undefined : 'player-view'}
+                  transition={{ type: 'spring', stiffness: 480, damping: 36 }}
+                />
+              )}
+              {showLyrics ? <MicVocal size={19} /> : <ListMusic size={21} />}
+              {showLyrics ? t.lyrics : t.library}
+            </button>
+          ))}
         </div>
-        {lyrics ? (
-          <ol
-            className="verses"
-            key={index}
-            aria-label={`${t.lyricsFor} ${track.title}`}
-          >
-            {track.lines.map((line, i) => (
-              <li key={i}>
-                <button
-                  aria-current={currentLine === i}
-                  onClick={() => {
-                    seek((track.seconds * i) / track.lines.length);
-                    if (!playing) play(index);
-                  }}
+        <div className="panels">
+          <AnimatePresence initial={false}>
+            <Panel key={lyrics ? 'lyrics' : 'songs'}>
+              {lyrics ? (
+                <ol
+                  className="verses"
+                  key={index}
+                  aria-label={`${t.lyricsFor} ${track.title}`}
                 >
-                  {line}
-                </button>
-              </li>
-            ))}
-          </ol>
-        ) : (
-          <ol className="songs">
-            {tracks.map((item, i) => (
-              <li key={item.title}>
-                <button
-                  aria-current={index === i}
-                  onClick={() => (i === index ? toggle() : play(i))}
-                  aria-label={`${index === i && playing ? t.pause : t.play} ${item.title} ${t.by} ${item.artist}`}
-                >
-                  <img
-                    width="60"
-                    height="60"
-                    src={`/covers/${i}-thumb.webp`}
-                    fetchPriority="low"
-                    loading="lazy"
-                    alt=""
-                  />
-                  <span>
-                    <strong>{item.title}</strong>
-                    <span>{item.artist}</span>
-                  </span>
-                  {index === i && playing ? (
-                    <AudioLines size={21} />
-                  ) : (
-                    <Play
-                      className="track-play"
-                      size={17}
-                      fill="currentColor"
-                    />
-                  )}
-                  <span>{clock(item.seconds)}</span>
-                </button>
-              </li>
-            ))}
-          </ol>
-        )}
+                  {track.lines.map((line, i) => (
+                    <li key={i}>
+                      <button
+                        aria-current={currentLine === i}
+                        onClick={() => {
+                          seek((track.seconds * i) / track.lines.length);
+                          if (!playing) play(index);
+                        }}
+                      >
+                        {line}
+                      </button>
+                    </li>
+                  ))}
+                </ol>
+              ) : (
+                <ol className="songs">
+                  {tracks.map((item, i) => (
+                    <li key={item.title}>
+                      <button
+                        aria-current={index === i}
+                        onClick={() => (i === index ? toggle() : play(i))}
+                        aria-label={`${index === i && playing ? t.pause : t.play} ${item.title} ${t.by} ${item.artist}`}
+                      >
+                        <img
+                          width="60"
+                          height="60"
+                          src={`/covers/${i}-thumb.webp`}
+                          fetchPriority="low"
+                          loading="lazy"
+                          alt=""
+                        />
+                        <span>
+                          <strong>{item.title}</strong>
+                          <span>{item.artist}</span>
+                        </span>
+                        {index === i && playing ? (
+                          <span className="meter" aria-hidden="true">
+                            <i />
+                            <i />
+                            <i />
+                            <i />
+                          </span>
+                        ) : (
+                          <Play
+                            className="track-play"
+                            size={17}
+                            fill="currentColor"
+                          />
+                        )}
+                        <span>{clock(item.seconds)}</span>
+                      </button>
+                    </li>
+                  ))}
+                </ol>
+              )}
+            </Panel>
+          </AnimatePresence>
+        </div>
       </div>
     </div>
   );

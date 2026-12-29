@@ -7,6 +7,8 @@
   --pale: #bbc5e9;
   --river: #0b5eb4;
   --line: #b6c3ff36;
+  --flow: cubic-bezier(0.22, 1, 0.36, 1);
+  --spring: cubic-bezier(0.25, 1.48, 0.52, 1);
   color-scheme: dark;
   scroll-behavior: smooth;
   font-family: 'Figtree Variable', sans-serif;
@@ -91,14 +93,6 @@ body {
   color: var(--cyan);
   text-decoration: underline;
 }
-.reading-grid pre {
-  padding: 18px;
-  background: #161e58;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-  border-radius: 12px;
-  margin-top: 20px;
-}
 .reading-grid aside h2 {
   font-size: 22px;
   letter-spacing: -0.02em;
@@ -123,6 +117,18 @@ body {
 }
 .reading-grid aside svg {
   flex: none;
+}
+.reading-grid a svg,
+.text-link svg,
+footer .top svg {
+  transition: translate 220ms var(--flow);
+}
+.reading-grid a:is(:hover, :focus-visible) svg,
+.text-link:is(:hover, :focus-visible) svg {
+  translate: 3px -3px;
+}
+footer .top:is(:hover, :focus-visible) svg {
+  translate: 0 -3px;
 }
 @media (max-width: 760px) {
   .reading-grid {
@@ -252,6 +258,37 @@ h2 {
     height: 50px;
     padding-inline: 21px;
     font-size: 16px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+  body > header {
+    view-transition-name: navigation;
+  }
+  ::view-transition-group(*) {
+    animation-duration: 180ms;
+  }
+  summary svg {
+    transition: transform 280ms var(--spring);
+  }
+  @supports (interpolate-size: allow-keywords) and
+    selector(details::details-content) {
+    details::details-content {
+      interpolate-size: allow-keywords;
+      overflow: clip;
+      height: 0;
+      opacity: 0;
+      transition:
+        height 260ms var(--flow),
+        opacity 180ms ease,
+        content-visibility 260ms allow-discrete;
+    }
+    details[open]::details-content {
+      height: auto;
+      opacity: 1;
+    }
   }
 }
 @media (prefers-reduced-motion: reduce) {

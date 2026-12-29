@@ -59,6 +59,7 @@ const es = Astro.props.lang === 'es';
 			class="frog"
 			aria-label={es ? 'Haz saltar a la rana' : 'Make the frog jump'}
 		>
+			<span aria-hidden="true"></span>
 			<img
 				width="40"
 				height="32"
@@ -173,11 +174,16 @@ const es = Astro.props.lang === 'es';
 		aspect-ratio: 1;
 		display: grid;
 		place-items: center;
-		cursor: default;
 		transition:
-			left 0.65s ease-in-out,
+			left 0.65s cubic-bezier(0.45, 0, 0.24, 1),
 			top 0.65s ease-in-out;
 		border-radius: 50%;
+	}
+	.frog:not(.on-water):is(:hover, :focus-visible) img {
+		scale: 0.66;
+		opacity: 1;
+		clip-path: inset(0 0 26%);
+		transition-delay: 0s;
 	}
 	.frog img {
 		width: 84%;
@@ -205,8 +211,14 @@ const es = Astro.props.lang === 'es';
 		animation: return 0.65s;
 	}
 	@keyframes jump {
-		50% {
-			transform: translateY(-150%) rotate(15deg);
+		10% {
+			transform: scale(1.12, 0.8);
+		}
+		46% {
+			transform: translateY(-155%) rotate(15deg);
+		}
+		90% {
+			transform: translateY(8%) scale(1.15, 0.8);
 		}
 	}
 	@keyframes return {
@@ -215,6 +227,7 @@ const es = Astro.props.lang === 'es';
 		}
 	}
 	.on-water::before,
+	.frog span,
 	.frog::after {
 		content: '';
 		position: absolute;
@@ -228,6 +241,9 @@ const es = Astro.props.lang === 'es';
 	}
 	.on-water::before {
 		animation: ripple 1.6s 0.62s ease-out;
+	}
+	.on-water span {
+		animation: ripple 1.25s 0.84s ease-out;
 	}
 	.on-water::after {
 		border-top-color: transparent;

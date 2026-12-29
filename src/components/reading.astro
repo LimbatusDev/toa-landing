@@ -2,6 +2,9 @@
 import { ArrowUpRight } from 'lucide-react';
 import { pathFor, guides, type Lang, type Page } from '../lib/pages';
 import { history, repo, version } from '../lib/release';
+import { getScreenshots } from '../lib/screenshots';
+import ScreenshotViewer from './screenshot-viewer.astro';
+import RiverMarker from './river-marker.astro';
 interface Props {
 	lang: Lang;
 	page: Page;
@@ -10,6 +13,14 @@ const { lang, page } = Astro.props;
 const es = lang === 'es';
 const list = guides(lang);
 const guide = list.find((g) => `guides/${g.slug}` === page.slug);
+const view =
+	guide?.slug === 'play-flac-files'
+		? 'library'
+		: guide?.slug === 'offline-podcast-player'
+			? 'podcasts'
+			: undefined;
+const shot = view && (await getScreenshots(lang)).find(({ id }) => id === view);
+const timeline = page.slug === 'changelog' && history.length > 1;
 const dateFormat = new Intl.DateTimeFormat(lang, {
 	dateStyle: 'long',
 	timeZone: 'UTC',
@@ -22,10 +33,11 @@ const releases = `${repo}/releases`;
 	<p class="lead">{page.description}</p>
 </div>
 <div class="wrap reading-grid">
-	<article>
+	<article class:list={{ timeline }}>
 		{page.slug === 'changelog' ? (
-			history.map((entry) => (
+			history.map((entry, i) => (
 				<section id={`v${entry.version}`}>
+					{timeline && <RiverMarker last={i === history.length - 1} />}
 					<time datetime={entry.date}>
 						{dateFormat.format(new Date(entry.date))}
 					</time>
@@ -46,11 +58,28 @@ const releases = `${repo}/releases`;
 				</section>
 			))
 		) : guide ? (
-			<ol>
-				{guide.steps.map(([heading, text]) => (
+			<ol role="list">
+				{guide.steps.map(([heading, text], i) => (
 					<li>
+						<RiverMarker number={i + 1} last={i === guide.steps.length - 1} />
 						<h2>{heading}</h2>
 						<p>{text}</p>
+						{shot && i === 1 && (
+							<a
+								class="screenshot"
+								data-zoom
+								href={shot.image.src}
+								target="_blank"
+								title={es ? 'Ampliar captura' : 'Enlarge screenshot'}
+							>
+								<img
+									{...shot.image}
+									sizes="(max-width: 760px) 80vw, 620px"
+									loading="lazy"
+									decoding="async"
+								/>
+							</a>
+						)}
 					</li>
 				))}
 			</ol>
@@ -92,22 +121,34 @@ const releases = `${repo}/releases`;
 		)}
 	</aside>
 </div>
+{shot && <ScreenshotViewer {lang} />}
 <style>
 	.reading-grid {
 		margin-top: 56px;
 	}
-	ol {
-		list-style: decimal;
-		padding-left: 32px;
+	li,
+	.timeline section {
+		position: relative;
+		padding-left: clamp(48px, 6vw, 66px);
+		padding-bottom: 44px;
 	}
-	li + li,
-	section + section {
-		margin-top: 44px;
+	li:last-child,
+	.timeline section:last-child {
+		padding-bottom: 0;
 	}
-	li::marker {
-		color: var(--cyan);
-		font-size: 22px;
-		font-weight: 700;
+	.screenshot {
+		display: block;
+		margin-top: 22px;
+		cursor: zoom-in;
+		border-radius: 14px;
+		box-shadow: 0 0 0 3px var(--line);
+		transition: scale 300ms var(--flow);
+	}
+	.screenshot:hover {
+		scale: 1.015;
+	}
+	.screenshot img {
+		border-radius: inherit;
 	}
 	.guide-link {
 		display: block;

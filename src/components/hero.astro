@@ -81,6 +81,23 @@ const es = lang === 'es';
 	</a>
 </section>
 
+<script>
+	const preview = document.querySelector<HTMLElement>('.hero .preview')!;
+	const tilt = matchMedia(
+		'(min-width: 901px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)',
+	);
+	preview.addEventListener('pointermove', (event) => {
+		if (!tilt.matches) return;
+		const box = preview.getBoundingClientRect();
+		const x = (event.clientX - box.left) / box.width - 0.5;
+		const y = (event.clientY - box.top) / box.height - 0.5;
+		preview.style.rotate = `${-y} ${x} 0 ${Math.hypot(x, y) * 4}deg`;
+	});
+	const reset = () => preview.style.removeProperty('rotate');
+	preview.addEventListener('pointerleave', reset);
+	tilt.addEventListener('change', reset);
+</script>
+
 <style>
 	.hero {
 		position: relative;
@@ -256,7 +273,6 @@ const es = lang === 'es';
 		font-weight: 800;
 		letter-spacing: -0.052em;
 		word-spacing: 0.025em;
-		animation: arrive 0.75s both;
 	}
 	h1 .script {
 		display: inline-block;
@@ -294,14 +310,13 @@ const es = lang === 'es';
 		line-height: 1.45;
 		color: #f0f3ff;
 		text-wrap: balance;
-		animation: arrive 0.7s 0.08s both;
 	}
 	.actions {
 		display: flex;
 		gap: 16px;
 		justify-content: center;
 		margin-top: 29px;
-		animation: arrive 0.75s 0.14s both;
+		animation: arrive 0.55s both;
 	}
 	small {
 		position: relative;
@@ -314,7 +329,7 @@ const es = lang === 'es';
 		line-height: 1.4;
 		color: #f0f3ff;
 		text-shadow: 0 1px 3px #070b4080;
-		animation: arrive 0.75s 0.18s both;
+		animation: arrive 0.6s 0.08s both;
 	}
 	small::before {
 		content: '';
@@ -345,8 +360,9 @@ const es = lang === 'es';
 			0 0 0 6px #c7dcff24,
 			0 28px 70px -10px #03062ead,
 			0 4px 22px #03062e38;
-		animation: arrive 1s 0.12s backwards;
-		transition: box-shadow 0.35s;
+		transition:
+			box-shadow 0.35s,
+			rotate 420ms var(--flow);
 	}
 	.preview:hover {
 		box-shadow:
@@ -356,6 +372,37 @@ const es = lang === 'es';
 	.preview img {
 		border-radius: inherit;
 		width: 100%;
+	}
+	@media (min-width: 901px) and (prefers-reduced-motion: no-preference) {
+		.hero {
+			perspective: 1800px;
+			perspective-origin: center 60%;
+		}
+		@supports (animation-timeline: scroll()) {
+			.preview {
+				animation: settle linear both;
+				animation-timeline: scroll(root);
+				animation-range: 0 45vh;
+			}
+			.valley {
+				animation: drift linear both;
+				animation-timeline: scroll(root);
+				animation-range: 0 100vh;
+			}
+		}
+	}
+	@keyframes settle {
+		from {
+			transform: rotateX(7deg) scale(0.96);
+		}
+		to {
+			transform: rotateX(0deg) scale(1);
+		}
+	}
+	@keyframes drift {
+		to {
+			translate: 0 62px;
+		}
 	}
 	@keyframes arrive {
 		from {

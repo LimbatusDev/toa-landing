@@ -25,10 +25,11 @@ const missing = slug === '404';
 const home = pathFor(lang);
 const os = platforms.find((id) => id === slug);
 const guide = slug.startsWith('guides/');
+const available = os && availableSystems.includes(os);
 const title = os
 	? es
-		? `Toa — Reproductor de música para ${systems[os]} | Descargas`
-		: `Toa — Free Music Player for ${systems[os]} | Downloads`
+		? `Toa — Reproductor de música para ${systems[os]} | ${available ? 'Descargas' : 'Disponibilidad'}`
+		: `Toa — Free Music Player for ${systems[os]} | ${available ? 'Downloads' : 'Availability'}`
 	: guide
 		? page.title.includes('Toa')
 			? page.title

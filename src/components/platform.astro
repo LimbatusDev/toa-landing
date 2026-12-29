@@ -3,6 +3,7 @@ import { ArrowUpRight } from 'lucide-react';
 import { pathFor, guides, type Lang, type Page } from '../lib/pages';
 import {
 	systems,
+	availableSystems,
 	platforms,
 	downloads,
 	checksums,
@@ -11,6 +12,7 @@ import {
 } from '../lib/release';
 import Downloads from './downloads.astro';
 import FAQ from './faq.astro';
+import CopyCommand from './copy-command.astro';
 interface Props {
 	lang: Lang;
 	os: System;
@@ -18,6 +20,7 @@ interface Props {
 }
 const { lang, os, page } = Astro.props;
 const es = lang === 'es';
+const available = availableSystems.includes(os);
 const instructions = {
 	linux: es
 		? [
@@ -127,9 +130,13 @@ const command =
 <div class="wrap reading-grid">
 	<article>
 		<h2>
-			{es
-				? `Cómo instalar Toa en ${systems[os]}`
-				: `How to install Toa on ${systems[os]}`}
+			{available
+				? es
+					? `Cómo instalar Toa en ${systems[os]}`
+					: `How to install Toa on ${systems[os]}`
+				: es
+					? 'Requisitos y métodos previstos'
+					: 'Requirements and planned options'}
 		</h2>
 		{instructions[os].map(([title, description]) => (
 			<section>
@@ -147,7 +154,7 @@ const command =
 						? ' junto al paquete. Abre una terminal en esa carpeta y ejecuta el siguiente comando antes de instalar.'
 						: ' next to your package. Open a terminal in that folder and run the following command before installing.'}
 				</p>
-				<pre><code>{command}</code></pre>
+				<CopyCommand {lang} {command} />
 				<p>
 					{os === 'linux'
 						? es

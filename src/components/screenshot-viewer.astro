@@ -1,0 +1,109 @@
+---
+import { ArrowUpRight, X } from 'lucide-react';
+import type { Lang } from '../lib/pages';
+interface Props {
+	lang: Lang;
+}
+const es = Astro.props.lang === 'es';
+---
+
+<dialog
+	aria-label={es ? 'Captura ampliada' : 'Enlarged screenshot'}
+	id="viewer"
+>
+	<div>
+		<a target="_blank" rel="noopener">
+			{es ? 'Abrir original' : 'Open original'} <ArrowUpRight size={18} />
+		</a>
+		<button aria-label={es ? 'Cerrar' : 'Close'}>
+			<X />
+		</button>
+	</div>
+	<img alt="" />
+</dialog>
+<script>
+	const viewer = document.querySelector<HTMLDialogElement>('#viewer')!;
+	const image = viewer.querySelector('img')!;
+	const original = viewer.querySelector('a')!;
+	viewer
+		.querySelector('button')!
+		.addEventListener('click', () => viewer.close());
+	viewer.addEventListener('click', (event) => {
+		if (event.target === viewer) viewer.close();
+	});
+	document
+		.querySelectorAll<HTMLAnchorElement>('[data-zoom]')
+		.forEach((link) => {
+			link.addEventListener('click', (event) => {
+				if (
+					event.metaKey ||
+					event.ctrlKey ||
+					event.shiftKey ||
+					event.altKey ||
+					!viewer.showModal
+				)
+					return;
+				event.preventDefault();
+				const thumbnail = link.querySelector('img')!;
+				original.href = image.src = link.href;
+				image.alt = thumbnail.alt;
+				image.width = thumbnail.width;
+				image.height = thumbnail.height;
+				image.style.aspectRatio = `${thumbnail.width} / ${thumbnail.height}`;
+				viewer.showModal();
+				viewer.querySelector('button')!.focus();
+			});
+		});
+</script>
+<style>
+	:global(html:has(#viewer[open])) {
+		overflow: hidden;
+	}
+	dialog {
+		margin: auto;
+		background: transparent;
+		color: var(--cream);
+		width: fit-content;
+		max-width: 96vw;
+		overflow: visible;
+	}
+	dialog::backdrop {
+		background: #030624ef;
+	}
+	dialog[open],
+	dialog[open]::backdrop {
+		animation: enlarge 250ms var(--flow);
+	}
+	@keyframes enlarge {
+		from {
+			opacity: 0;
+			scale: 0.96;
+		}
+	}
+	div,
+	a,
+	button {
+		display: flex;
+		align-items: center;
+	}
+	div {
+		justify-content: space-between;
+		margin-bottom: 8px;
+	}
+	a,
+	button {
+		gap: 6px;
+		padding: 10px;
+	}
+	a:hover,
+	button:hover {
+		color: var(--cyan);
+	}
+	img {
+		width: auto;
+		height: auto;
+		max-width: 95vw;
+		max-height: calc(92dvh - 60px);
+		border-radius: 12px;
+	}
+</style>

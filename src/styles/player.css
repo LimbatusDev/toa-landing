@@ -13,36 +13,42 @@
 .sleeve {
   position: relative;
   width: 60%;
+  aspect-ratio: 1;
   margin: 0 0 22px 10%;
   isolation: isolate;
 }
 .sleeve img {
-  position: relative;
+  position: absolute;
+  inset: 0;
   width: 100%;
   border-radius: 9px;
   box-shadow: 0 12px 38px #0204339e;
-  animation: place 0.35s ease-out;
 }
-.sleeve::before {
-  content: '';
+.sleeve .glow {
   position: absolute;
   z-index: -1;
   inset: -50% -80% -50% -45%;
-  background: radial-gradient(ellipse, #16499980, transparent 68%);
+  mask-image: radial-gradient(ellipse, #0007, transparent 68%);
   pointer-events: none;
 }
-@keyframes place {
-  from {
-    opacity: 0.6;
-    transform: translateX(-14px) rotate(-3deg);
-  }
-}
-.vinyl {
+.record {
   position: absolute;
   height: 94%;
   aspect-ratio: 1;
   top: 3%;
   left: 42%;
+  animation: change-record 520ms ease-in-out;
+}
+@keyframes change-record {
+  35% {
+    transform: translateX(-33%);
+  }
+  82% {
+    transform: translateX(2%);
+  }
+}
+.vinyl {
+  height: 100%;
   border: 2px solid #262c53;
   border-radius: 50%;
   box-shadow: 0 12px 32px #02043370;
@@ -70,10 +76,21 @@
 }
 .vinyl.spinning {
   animation-play-state: running;
+  scale: 1.025;
+  transition: scale 320ms var(--spring);
 }
 @keyframes spin {
   to {
     transform: rotate(360deg);
+  }
+}
+.track-info {
+  animation: track-in 320ms var(--flow);
+}
+@keyframes track-in {
+  from {
+    opacity: 0.3;
+    transform: translateY(9px);
   }
 }
 .deck h3 {
@@ -128,6 +145,26 @@
   bottom: 0;
   background: var(--cream);
 }
+.seek:active .playhead::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  translate: -50% -50%;
+  width: 36px;
+  aspect-ratio: 1;
+  border: 1px solid var(--cream);
+  border-radius: 50%;
+  animation: seek-wave 420ms ease-out both;
+}
+@keyframes seek-wave {
+  from {
+    scale: 0.2;
+  }
+  to {
+    scale: 1.7;
+    opacity: 0;
+  }
+}
 .times {
   display: flex;
   justify-content: space-between;
@@ -173,6 +210,21 @@
   background: #6ce4ff;
   color: var(--night);
 }
+.toggle span {
+  animation: toggle-in 240ms var(--spring);
+}
+@keyframes toggle-in {
+  from {
+    transform: scale(0.65) rotate(-18deg);
+  }
+}
+.panels {
+  display: grid;
+}
+.panels > div {
+  grid-area: 1 / 1;
+  min-width: 0;
+}
 .collection {
   text-align: left;
 }
@@ -182,6 +234,8 @@
   margin-bottom: 20px;
 }
 .switch button {
+  position: relative;
+  isolation: isolate;
   display: flex;
   align-items: center;
   gap: 10px;
@@ -190,8 +244,14 @@
   font-size: 18px;
   font-weight: 650;
 }
-.switch [aria-pressed='true'] {
+.switch .selection {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
   background: #1b2469;
+}
+.switch [aria-pressed='true'] {
   color: var(--cream);
 }
 .switch button:hover {
@@ -222,10 +282,43 @@
   letter-spacing: -0.025em;
   color: var(--cream);
 }
-.songs svg {
+.songs svg,
+.meter {
   margin-left: auto;
   color: var(--cyan);
   flex-shrink: 0;
+}
+.meter {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  height: 21px;
+}
+.meter i {
+  height: 100%;
+  width: 3px;
+  border-radius: 2px;
+  background: currentColor;
+  animation: meter 540ms ease-in-out alternate infinite;
+}
+.meter i:nth-child(2) {
+  animation-delay: -360ms;
+  height: 75%;
+}
+.meter i:nth-child(3) {
+  animation-delay: -120ms;
+}
+.meter i:last-child {
+  animation-delay: -460ms;
+  height: 60%;
+}
+@keyframes meter {
+  from {
+    scale: 1 0.25;
+  }
+  to {
+    scale: 1;
+  }
 }
 .songs .track-play {
   opacity: 0;
@@ -238,6 +331,7 @@
   opacity: 1;
 }
 .verses button {
+  transform-origin: left;
   text-align: left;
   display: block;
   width: 100%;
@@ -254,7 +348,7 @@
 }
 .verses [aria-current='true'] {
   color: var(--cyan);
-  transform: translateX(7px);
+  transform: translateX(7px) scale(1.05);
 }
 @media (max-width: 900px) {
   .demo-player {
@@ -303,5 +397,9 @@
   .verses button {
     height: 40px;
     text-align: center;
+    transform-origin: center;
+  }
+  .verses [aria-current='true'] {
+    transform: scale(1.04);
   }
 }

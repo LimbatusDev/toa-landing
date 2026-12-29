@@ -1,6 +1,7 @@
 ---
 import type { getScreenshots } from '../lib/screenshots';
 import type { Lang } from '../lib/pages';
+import ScreenshotViewer from './screenshot-viewer.astro';
 
 interface Props {
 	lang: Lang;
@@ -39,13 +40,10 @@ const initial = 'now-playing';
 				hidden={id !== initial}
 			>
 				<a
+					data-zoom
 					href={image.src}
 					target="_blank"
-					title={
-						es
-							? `Ver ${title} en tamaño completo en otra pestaña`
-							: `View ${title} at full size in a new tab`
-					}
+					title={es ? `Ampliar ${title}` : `Enlarge ${title}`}
 				>
 					<img
 						{...image}
@@ -74,20 +72,98 @@ const initial = 'now-playing';
 		))}
 	</noscript>
 </section>
+<ScreenshotViewer lang={Astro.props.lang} />
 
 <script>
+	import { moveSelection } from '../lib/selection';
+
 	const tabs = Array.from(
 		document.querySelectorAll<HTMLButtonElement>('#explore [role="tab"]'),
 	);
+	const panels = tabs.map((tab) =>
+		document.getElementById(tab.getAttribute('aria-controls')!)!,
+	);
+	let current = tabs.findIndex((tab) => tab.ariaSelected === 'true');
+
+	function transition(from: HTMLElement, to: HTMLElement, direction: number) {
+		for (const panel of panels) {
+			for (const effect of panel.getAnimations({ subtree: true }))
+				effect.cancel();
+			panel.classList.remove('leaving');
+		}
+		if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+		// Keep the outgoing panel visible only for the transition. The real
+		// selected tab and keyboard focus change immediately, even on fast skips.
+		from.classList.add('leaving');
+		const mini = [from, to].find((panel) => panel.id === 'view-mini-player');
+		const options = { duration: 310, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' };
+		if (!mini) {
+			const fade = from.animate({ opacity: [1, 0] }, options);
+			fade.onfinish = () => from.classList.remove('leaving');
+			to.animate(
+				{
+					opacity: [0, 1],
+					transform: [`translateX(${direction * 28}px)`, 'none'],
+				},
+				options,
+			);
+			return;
+		}
+
+		// Collapse the large window down to its playback strip. Both screenshots
+		// share the same track and progress position.
+		const compact = mini.querySelector('a')!;
+		const full = mini === to ? from : to;
+		const scale = compact.offsetWidth / full.offsetWidth;
+		const travel = full.offsetHeight * 0.42;
+		const reverse = mini === from;
+		const morph = {
+			duration: 520,
+			easing: 'cubic-bezier(0.6, 0, 0.2, 1)',
+			direction: reverse ? 'reverse' : 'normal',
+		} as const;
+		mini.animate({ opacity: [0, 1, 1] }, morph);
+		compact.animate(
+			[
+				{
+					transform: `translateY(${travel}px) scale(${1 / scale})`,
+					opacity: 0,
+				},
+				{ opacity: 0, offset: 0.35 },
+				{ transform: 'none', opacity: 1 },
+			],
+			morph,
+		);
+		const collapse = full.animate(
+			[
+				{ clipPath: 'inset(0 0 0 round 16px)', transform: 'none', opacity: 1 },
+				{ opacity: 1, offset: 0.38 },
+				{
+					clipPath: 'inset(84% 0 0 round 16px)',
+					transform: `translateY(${-travel * scale}px) scale(${scale})`,
+					opacity: 0,
+				},
+			],
+			morph,
+		);
+		collapse.onfinish = () => from.classList.remove('leaving');
+	}
 
 	function selectTab(selected: HTMLButtonElement) {
-		for (const tab of tabs) {
-			const active = tab === selected;
-			tab.setAttribute('aria-selected', String(active));
-			tab.tabIndex = active ? 0 : -1;
-			document.getElementById(tab.getAttribute('aria-controls')!)!.hidden =
-				!active;
-		}
+		const next = tabs.indexOf(selected);
+		if (next === current) return;
+		tabs[current].ariaSelected = 'false';
+		tabs[current].tabIndex = -1;
+		selected.ariaSelected = 'true';
+		selected.tabIndex = 0;
+		panels[current].hidden = true;
+		panels[current].inert = true;
+		panels[next].hidden = false;
+		panels[next].inert = false;
+		moveSelection(tabs[current], selected);
+		transition(panels[current], panels[next], Math.sign(next - current));
+		current = next;
 	}
 
 	tabs.forEach((tab, index) => {
@@ -133,19 +209,26 @@ const initial = 'now-playing';
 		border-radius: 40px;
 	}
 	button {
+		position: relative;
+		isolation: isolate;
 		padding: 11px 20px;
 		border-radius: 32px;
 		font-weight: 700;
 		color: var(--pale);
-		transition:
-			color 0.2s,
-			background 0.2s;
+		transition: color 0.2s;
 	}
 	button:hover {
 		color: var(--cream);
 	}
 	button[aria-selected='true'] {
 		color: var(--night);
+	}
+	button[aria-selected='true']::before {
+		content: '';
+		position: absolute;
+		inset: 0;
+		z-index: -1;
+		border-radius: inherit;
 		background: var(--cyan);
 	}
 	button:focus-visible {
@@ -153,6 +236,8 @@ const initial = 'now-playing';
 		outline-offset: 3px;
 	}
 	.stage {
+		position: relative;
+		overflow: clip;
 		max-width: 920px;
 		margin: clamp(28px, 3.5vw, 52px) auto 0;
 		border-radius: clamp(12px, 1.55vw, 24px);
@@ -164,12 +249,12 @@ const initial = 'now-playing';
 	[role='tabpanel'] {
 		aspect-ratio: 1090 / 829;
 		border-radius: inherit;
-		animation: reveal 0.24s ease-out;
 	}
-	@keyframes reveal {
-		from {
-			opacity: 0.35;
-		}
+	.stage [hidden].leaving {
+		position: absolute;
+		inset: 0;
+		display: block !important;
+		pointer-events: none;
 	}
 	.stage a {
 		display: block;
@@ -180,8 +265,8 @@ const initial = 'now-playing';
 		width: 100%;
 		border-radius: inherit;
 	}
-	#view-mini-player:not([hidden]) {
-		display: grid;
+	#view-mini-player:is(:not([hidden]), .leaving) {
+		display: grid !important;
 		place-items: center;
 		background: url('/brand/valley.webp') center / cover;
 	}
@@ -207,7 +292,7 @@ const initial = 'now-playing';
 			padding: 10px clamp(10px, 3.2vw, 14px);
 			font-size: 15px;
 		}
-		#view-mini-player:not([hidden]) {
+		#view-mini-player:is(:not([hidden]), .leaving) {
 			background-image: url('/brand/valley-small.webp');
 			background-position: center 75%;
 		}

@@ -2,10 +2,8 @@
 import {
 	ArrowUpRight,
 	Box,
-	Check,
 	ChevronDown,
 	CodeXml,
-	Copy,
 	Download,
 	FileArchive,
 	HardDriveDownload,
@@ -21,6 +19,7 @@ import {
 } from 'simple-icons';
 import {
 	architectures,
+	availableSystems,
 	aurUrl,
 	checksums,
 	downloads,
@@ -35,6 +34,7 @@ import {
 } from '../lib/release';
 import { pathFor, type Lang } from '../lib/pages';
 import BrandIcon from './brand-icon.astro';
+import CopyCommand from './copy-command.astro';
 
 interface Props {
 	lang: Lang;
@@ -93,8 +93,14 @@ const windowsAvailable = downloads.some((pkg) => pkg.os === 'windows');
 >
 	<div class="choices">
 		<h2 id="download-title">
-			{es ? 'Descarga ' : 'Get '}
-			<span class="script">Toa.</span>
+			{os && !availableSystems.includes(os) ? (
+				<span class="script">{es ? 'Disponibilidad' : 'Availability'}</span>
+			) : (
+				<>
+					{es ? 'Descarga ' : 'Get '}
+					<span class="script">Toa.</span>
+				</>
+			)}
 		</h2>
 		<p class="lead">
 			<a class="text-link" href={`${pathFor(lang, 'changelog')}#v${version}`}>
@@ -137,7 +143,7 @@ const windowsAvailable = downloads.some((pkg) => pkg.os === 'windows');
 				</div>
 			</fieldset>
 		)}
-		{os !== 'macos' && (
+		{(!os || os === 'linux' || (os === 'windows' && windowsAvailable)) && (
 			<fieldset class:list={['cpu', { 'linux-only': !windowsAvailable }]}>
 				<legend>{es ? 'Procesador' : 'Processor'}</legend>
 				<div class="options">
@@ -159,38 +165,58 @@ const windowsAvailable = downloads.some((pkg) => pkg.os === 'windows');
 						{es ? '¿Cuál necesito?' : 'Which one do I need?'}{' '}
 						<ChevronDown size={17} />
 					</summary>
-					<p data-os="linux">
-						{es ? 'Ejecuta ' : 'Run '}
-						<code>uname -m</code>
-						{es
-							? ' en una terminal. Elige Intel / AMD para '
-							: ' in a terminal. Choose Intel / AMD for '}
-						<code>x86_64</code>
-						{es ? ' o ARM64 para ' : ' or ARM64 for '}
-						<code>aarch64</code>.
-					</p>
-					<p data-os="windows">
-						{es
-							? 'Consulta Tipo de sistema en Configuración → Sistema → Información. Elige Intel / AMD para x64 o ARM64 para un procesador ARM.'
-							: 'Check System type in Settings → System → About. Choose Intel / AMD for x64 or ARM64 for an ARM-based processor.'}
-					</p>
+					{os !== 'windows' && (
+						<p data-os="linux">
+							{es ? 'Ejecuta ' : 'Run '}
+							<code>uname -m</code>
+							{es
+								? ' en una terminal. Elige Intel / AMD para '
+								: ' in a terminal. Choose Intel / AMD for '}
+							<code>x86_64</code>
+							{es ? ' o ARM64 para ' : ' or ARM64 for '}
+							<code>aarch64</code>.
+						</p>
+					)}
+					{os !== 'linux' && (
+						<p data-os="windows">
+							{es
+								? 'Consulta Tipo de sistema en Configuración → Sistema → Información. Elige Intel / AMD para x64 o ARM64 para un procesador ARM.'
+								: 'Check System type in Settings → System → About. Choose Intel / AMD for x64 or ARM64 for an ARM-based processor.'}
+						</p>
+					)}
 				</details>
 			</fieldset>
 		)}
-		<p class="note" data-os="macos">
-			{es
-				? 'Para Mac con chip de Apple (ARM64).'
-				: 'For Macs with Apple silicon (ARM64).'}
-		</p>
+		{(!os || os === 'macos') && (
+			<p class="note" data-os="macos">
+				{es
+					? 'Para Mac con chip de Apple (ARM64).'
+					: 'For Macs with Apple silicon (ARM64).'}
+			</p>
+		)}
 		{!os &&
 			current.map((id) => (
 				<p data-os={id} class="guide">
 					<a class="text-link" href={pathFor(lang, id)}>
-						{es ? `Instalar en ${systems[id]}` : `Install on ${systems[id]}`}{' '}
+						{availableSystems.includes(id)
+							? es
+								? `Instalar en ${systems[id]}`
+								: `Install on ${systems[id]}`
+							: es
+								? `Disponibilidad para ${systems[id]}`
+								: `${systems[id]} availability`}{' '}
 						<ArrowUpRight size={18} />
 					</a>
 				</p>
 			))}
+		{!os && (
+			<p class="guides" data-os="linux">
+				{es ? 'Guías: ' : 'Guides: '}
+				<a href={pathFor(lang, 'guides/install-on-ubuntu')}>Ubuntu</a> ·{' '}
+				<a href={pathFor(lang, 'guides/install-on-fedora')}>Fedora</a> ·{' '}
+				<a href={pathFor(lang, 'guides/install-on-arch-linux')}>Arch Linux</a>
+			</p>
+		)}
 		{os && checksums && downloads.some((pkg) => pkg.os === os) && (
 			<p class="guide">
 				<a class="text-link" href={checksums}>
@@ -313,17 +339,7 @@ const windowsAvailable = downloads.some((pkg) => pkg.os === 'windows');
 								</p>
 							)}
 							{published &&
-								commands.map((command) => (
-									<button
-										class="copy"
-										aria-label={`${es ? 'Copiar comando de' : 'Copy command for'} ${name}: ${command}`}
-									>
-										<code>{command}</code>
-										<Copy size={17} />
-										<Check size={17} />
-										<span aria-live="polite"></span>
-									</button>
-								))}
+								commands.map((command) => <CopyCommand {lang} {command} />)}
 						</div>
 					);
 				})}
@@ -331,7 +347,7 @@ const windowsAvailable = downloads.some((pkg) => pkg.os === 'windows');
 	))}
 </section>
 <script>
-	const es = document.documentElement.lang === 'es';
+	import { moveSelection } from '../lib/selection';
 	const platform = navigator.userAgent.includes('Windows')
 		? 'windows'
 		: /Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints === 0
@@ -341,28 +357,14 @@ const windowsAvailable = downloads.some((pkg) => pkg.os === 'windows');
 		`#downloads input[name=os][value=${platform}]`,
 	);
 	if (preferred) preferred.checked = true;
-	document
-		.querySelectorAll<HTMLButtonElement>('#downloads .copy')
-		.forEach((copy) => {
-			const command = copy.querySelector('code')!;
-			const status = copy.querySelector('span')!;
-			let reset: number;
-			copy.addEventListener('click', async () => {
-				try {
-					await navigator.clipboard.writeText(command.textContent);
-					copy.classList.add('copied');
-					status.textContent = es ? 'Copiado' : 'Copied';
-				} catch {
-					window.getSelection()?.selectAllChildren(command);
-					status.textContent = es ? 'Selecciona y copia' : 'Select and copy';
-				}
-				clearTimeout(reset);
-				reset = window.setTimeout(() => {
-					copy.classList.remove('copied');
-					status.textContent = '';
-				}, 2500);
-			});
+	for (const group of document.querySelectorAll('#downloads .options')) {
+		let active = group.querySelector('input:checked')!.closest('label')!;
+		group.addEventListener('change', (event) => {
+			const next = (event.target as HTMLInputElement).closest('label')!;
+			moveSelection(active, next);
+			active = next;
 		});
+	}
 </script>
 <style>
 	#downloads {
@@ -404,6 +406,8 @@ const windowsAvailable = downloads.some((pkg) => pkg.os === 'windows');
 		border-radius: 40px;
 	}
 	label {
+		position: relative;
+		isolation: isolate;
 		display: flex;
 		align-items: center;
 		justify-content: center;
@@ -418,8 +422,15 @@ const windowsAvailable = downloads.some((pkg) => pkg.os === 'windows');
 		color: var(--cream);
 	}
 	label:has(:checked) {
-		background: var(--cyan);
 		color: var(--night);
+	}
+	label:has(:checked)::before {
+		content: '';
+		position: absolute;
+		inset: 0;
+		z-index: -1;
+		border-radius: inherit;
+		background: var(--cyan);
 	}
 	label:has(:focus-visible) {
 		outline: 3px solid var(--cream);
@@ -451,6 +462,27 @@ const windowsAvailable = downloads.some((pkg) => pkg.os === 'windows');
 	}
 	.methods {
 		min-width: 0;
+	}
+	.methods,
+	[data-cpu] {
+		animation: options-in 230ms var(--flow);
+	}
+	@keyframes options-in {
+		from {
+			opacity: 0.45;
+			translate: 0 6px;
+		}
+	}
+	.guides {
+		color: var(--pale);
+		margin-top: 10px;
+	}
+	.guides a {
+		text-decoration: underline;
+		text-underline-offset: 3px;
+	}
+	.guides a:hover {
+		color: var(--cyan);
 	}
 	.note {
 		font-size: 17px;
@@ -495,9 +527,14 @@ const windowsAvailable = downloads.some((pkg) => pkg.os === 'windows');
 	summary:hover {
 		color: var(--cyan);
 	}
-	#downloads[data-platform='linux'] [data-os]:not([data-os='linux']),
-	#downloads[data-platform='windows'] [data-os]:not([data-os='windows']),
-	#downloads[data-platform='windows'] .linux-only,
+	.package:is(:hover, :focus-visible) :global(.lucide-download) {
+		animation: download 400ms var(--spring);
+	}
+	@keyframes download {
+		45% {
+			translate: 0 4px;
+		}
+	}
 	#downloads:has([value='linux']:checked) [data-os]:not([data-os='linux']),
 	#downloads:has([value='macos']:checked) [data-os]:not([data-os='macos']),
 	#downloads:has([value='windows']:checked) [data-os]:not([data-os='windows']),
@@ -511,45 +548,6 @@ const windowsAvailable = downloads.some((pkg) => pkg.os === 'windows');
 		margin-left: 45px;
 		color: var(--pale);
 		font-size: 15px;
-	}
-	.copy {
-		display: flex;
-		align-items: center;
-		position: relative;
-		width: calc(100% - 45px);
-		gap: 12px;
-		color: var(--pale);
-		margin-left: 45px;
-		text-align: left;
-		padding: 10px 0;
-		font-size: 15px;
-	}
-	.copy + .copy {
-		border-top: 1px dashed var(--line);
-	}
-	.copy code {
-		flex: 1;
-		white-space: pre-wrap;
-		overflow-wrap: anywhere;
-		user-select: all;
-	}
-	.copy span:not(:empty) {
-		position: absolute;
-		right: 0;
-		bottom: 90%;
-		border-radius: 24px;
-		padding: 4px 13px;
-		background: var(--cream);
-		color: var(--night);
-		font-weight: 650;
-	}
-	.copy:hover,
-	.copied {
-		color: var(--cyan);
-	}
-	.copy:not(.copied) :global(svg:last-of-type),
-	.copied :global(svg:first-of-type) {
-		display: none;
 	}
 	@media (max-width: 1010px) {
 		label {
@@ -584,9 +582,6 @@ const windowsAvailable = downloads.some((pkg) => pkg.os === 'windows');
 		.package {
 			padding: 19px 0;
 			gap: 14px;
-		}
-		.copy {
-			font-size: 14px;
 		}
 	}
 	@media (max-width: 375px) {

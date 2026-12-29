@@ -1,4 +1,9 @@
-import { platforms, systems, type System } from './release.ts';
+import {
+  availableSystems,
+  platforms,
+  systems,
+  type System,
+} from './release.ts';
 
 export const languages = ['en', 'es'] as const;
 export type Lang = (typeof languages)[number];
@@ -257,7 +262,11 @@ export function pages(lang: Lang) {
     ...platforms.map((os) => ({
       slug: os,
       title: es ? `Toa para ${systems[os]}` : `Toa for ${systems[os]}`,
-      description: descriptions[os],
+      description: availableSystems.includes(os)
+        ? descriptions[os]
+        : es
+          ? `La descarga de Toa para ${systems[os]} aún no está disponible. Consulta los requisitos y los métodos de instalación previstos.`
+          : `Toa for ${systems[os]} isn't available for download yet. Check system requirements and planned installation options.`,
     })),
     {
       slug: 'guides',

@@ -9,23 +9,26 @@ import {
 	Podcast,
 	SlidersVertical,
 } from 'lucide-react';
-import type { Lang } from '../lib/pages';
+import { pathFor, type Lang } from '../lib/pages';
 import { repo } from '../lib/release';
 interface Props {
 	lang: Lang;
 }
-const es = Astro.props.lang === 'es';
+const { lang } = Astro.props;
+const es = lang === 'es';
 
 const features = es
 	? [
 			{
 				icon: FileHeadphone,
 				title: 'Formatos compatibles',
+				guide: 'play-flac-files',
 				text: 'Reproduce MP3, FLAC, WAV, M4A/AAC, Ogg Vorbis y Opus sin convertir tus archivos.',
 			},
 			{
 				icon: Gapless,
 				title: 'Música sin pausas',
+				guide: 'play-flac-files',
 				text: 'Escucha un concierto de principio a fin sin interrupciones entre pistas.',
 			},
 			{
@@ -36,6 +39,7 @@ const features = es
 			{
 				icon: Podcast,
 				title: 'Pódcasts',
+				guide: 'offline-podcast-player',
 				text: 'Descarga episodios para después y sigue escuchando donde lo dejaste.',
 			},
 			{
@@ -53,11 +57,13 @@ const features = es
 			{
 				icon: FileHeadphone,
 				title: 'Supported formats',
+				guide: 'play-flac-files',
 				text: 'Play MP3, FLAC, WAV, M4A/AAC, Ogg Vorbis, and Opus files without converting them.',
 			},
 			{
 				icon: Gapless,
 				title: 'Gapless playback',
+				guide: 'play-flac-files',
 				text: 'Hear a live set from start to finish without a pause between tracks.',
 			},
 			{
@@ -68,6 +74,7 @@ const features = es
 			{
 				icon: Podcast,
 				title: 'Podcasts',
+				guide: 'offline-podcast-player',
 				text: 'Download episodes for later. Pick up right where you left off.',
 			},
 			{
@@ -108,11 +115,19 @@ const levels = [
 			</div>
 		</div>
 		<ul>
-			{features.map(({ icon: Icon, title, text }) => (
+			{features.map(({ icon: Icon, title, text, guide }) => (
 				<li>
 					<Icon aria-hidden={true} size={30} strokeWidth={1.9} />
 					<div>
-						<h3>{title}</h3>
+						<h3>
+							{guide ? (
+								<a href={pathFor(lang, `guides/${guide}`)}>
+									{title} <ArrowUpRight size={19} />
+								</a>
+							) : (
+								title
+							)}
+						</h3>
 						<p>{text}</p>
 					</div>
 				</li>
@@ -124,7 +139,8 @@ const levels = [
 			<Heart size={35} fill="currentColor" />
 		</div>
 		<h2 id="privacy-title">
-			{es ? 'Tu música. Tu biblioteca.' : 'Your music. Your library.'}
+			<span>{es ? 'Tu música.' : 'Your music.'}</span>{' '}
+			<span>{es ? 'Tu biblioteca.' : 'Your library.'}</span>
 			<br />
 			<span class="script">
 				{es ? 'Sin crear una cuenta.' : 'No account required.'}
@@ -145,6 +161,22 @@ const levels = [
 	</section>
 	<div class="tide outgoing" aria-hidden="true"></div>
 </div>
+<script>
+	// Keep Motion out of the initial render, including when visitors skip the demo.
+	const observer = new IntersectionObserver(
+		(entries) => {
+			if (!entries.some((entry) => entry.isIntersecting)) return;
+			observer.disconnect();
+			if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+				import('../lib/illustrations');
+			}
+		},
+		{ rootMargin: '300px' },
+	);
+	for (const section of document.querySelectorAll('.daylight, #open-source')) {
+		observer.observe(section);
+	}
+</script>
 <style>
 	.daylight {
 		background: linear-gradient(var(--cream) 50%, #edf8ec 70%, #9ae6ff);
@@ -235,6 +267,8 @@ const levels = [
 		border-radius: 24px;
 		background: linear-gradient(#0cb6ff, #0b5eb4 70%);
 		transform-origin: bottom center;
+	}
+	.levels:not(.live) i {
 		animation: equalize 2.8s infinite alternate ease-in-out;
 	}
 	@keyframes equalize {
@@ -274,10 +308,53 @@ const levels = [
 	li + li {
 		border-top: 1px solid #070b401f;
 	}
-	li :global(svg) {
+	li > :global(svg) {
 		color: var(--river);
 		flex-shrink: 0;
 		margin-top: 2px;
+	}
+	h3 a :global(svg) {
+		display: inline;
+		color: var(--river);
+		transition: translate 200ms var(--flow);
+	}
+	h3 a:is(:hover, :focus-visible) {
+		color: var(--river);
+	}
+	h3 a:is(:hover, :focus-visible) :global(svg) {
+		translate: 3px -3px;
+	}
+	li:is(:hover, :focus-within) > :global(svg) {
+		animation: lift 440ms var(--spring);
+	}
+	li:nth-child(2):is(:hover, :focus-within) > :global(svg),
+	li:nth-child(4):is(:hover, :focus-within) > :global(svg) {
+		animation: trace 600ms ease-out;
+	}
+	li:nth-child(3):hover :global(svg circle),
+	li:nth-child(6):hover :global(svg path) {
+		animation: lift 420ms var(--flow);
+	}
+	li:hover :global(svg :nth-child(2)) {
+		animation-delay: 60ms;
+	}
+	li:hover :global(svg :nth-child(3)) {
+		animation-delay: 120ms;
+	}
+	@keyframes trace {
+		from {
+			stroke-dasharray: 100;
+			stroke-dashoffset: 100;
+		}
+		to {
+			stroke-dasharray: 100;
+			stroke-dashoffset: 0;
+		}
+	}
+	@keyframes lift {
+		45% {
+			transform: translateY(-3px) rotate(-7deg);
+		}
 	}
 	h3 {
 		font-size: clamp(23px, 1.8vw, 28px);
@@ -304,6 +381,9 @@ const levels = [
 	}
 	#privacy h2 {
 		line-height: 1.16;
+	}
+	#privacy h2 span {
+		display: inline-block;
 	}
 	#privacy p {
 		max-width: 620px;
