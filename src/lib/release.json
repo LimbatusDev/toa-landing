@@ -1,26 +1,31 @@
 {
-  "version": "0.1.1",
+  "version": "0.1.2",
   "files": [
     "SHA256SUMS",
-    "Toa-0.1.1-aarch64.AppImage",
-    "Toa-0.1.1-arm64.dmg",
-    "Toa-0.1.1-windows-arm64-setup.exe",
-    "Toa-0.1.1-windows-arm64.zip",
-    "Toa-0.1.1-windows-x64-setup.exe",
-    "Toa-0.1.1-windows-x64.zip",
-    "Toa-0.1.1-x86_64.AppImage",
-    "toa-0.1.1-1.aarch64.rpm",
-    "toa-0.1.1-1.x86_64.rpm",
-    "toa_0.1.1_amd64.deb",
-    "toa_0.1.1_arm64.deb"
+    "Toa-0.1.2-aarch64.AppImage",
+    "Toa-0.1.2-arm64.dmg",
+    "Toa-0.1.2-windows-arm64-setup.exe",
+    "Toa-0.1.2-windows-arm64.zip",
+    "Toa-0.1.2-windows-x64-setup.exe",
+    "Toa-0.1.2-windows-x64.zip",
+    "Toa-0.1.2-x86_64.AppImage",
+    "toa-0.1.2-1.aarch64.rpm",
+    "toa-0.1.2-1.x86_64.rpm",
+    "toa_0.1.2_amd64.deb",
+    "toa_0.1.2_arm64.deb"
   ],
   "managers": {
-    "aur": "0.1.1",
-    "homebrew": "0.1.1",
-    "scoop": "0.1.1",
+    "aur": "0.1.2",
+    "homebrew": "0.1.2",
+    "scoop": "0.1.2",
     "winget": null
   },
   "history": [
+    {
+      "version": "0.1.2",
+      "date": "2026-12-29T20:52:55Z",
+      "notes": "Toa 0.1.2 expands library search and restores AppImage compatibility with Ubuntu 22.04.\n\n### Added\n\n- Search now finds artists, albums, playlists and podcasts alongside songs.\n\n### Changed\n\n- The sidebar now shows an icon next to each section.\n- If you have private podcast subscriptions, Toa waits until you open\n  **Podcasts** to load them.\n- Settings explain which features go offline and what each integration shares.\n\n### Fixed\n\n- The Linux packages now target glibc 2.35 so the AppImage can start on\n  Ubuntu 22.04 without a newer system C library.\n\n### Downloads\n\nChoose the file for your system under **Assets** below.\n\n- **Linux** — Choose the `.deb` for Ubuntu, the `.rpm` for Fedora or the `.AppImage` to run without installing. Use `amd64` / `x86_64` for Intel or AMD PCs and `arm64` / `aarch64` for ARM devices. [Linux installation guide](https://github.com/LimbatusDev/toa-player/blob/v0.1.2/docs/user-guide.md#install-on-linux)\n- **macOS (Apple Silicon)** — Open `Toa-0.1.2-arm64.dmg` and drag Toa into Applications.\n- **Windows** — Choose `x64` for Intel or AMD PCs and `arm64` for ARM devices. Run the `-setup.exe` installer or extract the matching `.zip` and open `toa.exe`. Windows builds are unsigned, so SmartScreen may show a warning. [Windows installation guide](https://github.com/LimbatusDev/toa-player/blob/v0.1.2/docs/user-guide.md#install-on-windows)\n\nCompare your download's SHA-256 hash with its entry in `SHA256SUMS` using `sha256sum` on Linux, `shasum -a 256` on macOS or `Get-FileHash` in PowerShell.\n\n[Build from source](https://github.com/LimbatusDev/toa-player/blob/v0.1.2/docs/development.md#run-from-source) · [Privacy](https://github.com/LimbatusDev/toa-player/blob/v0.1.2/PRIVACY.md) · [Privacidad](https://github.com/LimbatusDev/toa-player/blob/v0.1.2/PRIVACY.es.md) · [Third-party notices](https://github.com/LimbatusDev/toa-player/blob/v0.1.2/THIRD-PARTY-NOTICES)"
+    },
     {
       "version": "0.1.1",
       "date": "2026-12-29T15:30:23Z",
