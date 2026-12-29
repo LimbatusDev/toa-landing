@@ -121,7 +121,7 @@ const releases = `${repo}/releases`;
 		)}
 	</aside>
 </div>
-{shot && <ScreenshotViewer {lang} />}
+{shot && <ScreenshotViewer {lang} initialSrc={shot.image.src} />}
 <style>
 	.reading-grid {
 		margin-top: 56px;

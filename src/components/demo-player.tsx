@@ -1,4 +1,10 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import {
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type ReactNode,
+} from 'react';
 import {
   AnimatePresence,
   LazyMotion,
@@ -6,7 +12,6 @@ import {
   useIsPresent,
   useMotionTemplate,
   useMotionValue,
-  useReducedMotion,
 } from 'motion/react';
 import * as m from 'motion/react-m';
 import {
@@ -36,14 +41,14 @@ const tracks = [
       es: 'Música instrumental de ritmo suave y sincopado',
     },
     lines: [
-      'Meet me by the water',
-      'When the sun is sinking low',
-      'The city hums in amber',
-      'And the palms sway slow',
-      'Your feet keep the rhythm',
-      'On the stones along the shore',
-      'Meet me by the water',
-      'Let me hear that song once more',
+      { id: 'water', text: 'Meet me by the water' },
+      { id: 'sun', text: 'When the sun is sinking low' },
+      { id: 'city', text: 'The city hums in amber' },
+      { id: 'palms', text: 'And the palms sway slow' },
+      { id: 'rhythm', text: 'Your feet keep the rhythm' },
+      { id: 'shore', text: 'On the stones along the shore' },
+      { id: 'water-reprise', text: 'Meet me by the water' },
+      { id: 'song', text: 'Let me hear that song once more' },
     ],
   },
   {
@@ -56,14 +61,14 @@ const tracks = [
       es: 'Música instrumental a medio tiempo con bajo pulsante',
     },
     lines: [
-      'A boat without a name',
-      'Is drifting out of view',
-      'A single light is dancing',
-      'Somewhere in the blue',
-      'I draw a little circle',
-      'Where the stars come through',
-      'A window on the ocean',
-      'With a little room for two',
+      { id: 'boat', text: 'A boat without a name' },
+      { id: 'drifting', text: 'Is drifting out of view' },
+      { id: 'light', text: 'A single light is dancing' },
+      { id: 'blue', text: 'Somewhere in the blue' },
+      { id: 'circle', text: 'I draw a little circle' },
+      { id: 'stars', text: 'Where the stars come through' },
+      { id: 'ocean', text: 'A window on the ocean' },
+      { id: 'room', text: 'With a little room for two' },
     ],
   },
   {
@@ -76,14 +81,14 @@ const tracks = [
       es: 'Música instrumental con un ritmo de baile marcado',
     },
     lines: [
-      'Lights out on the corner',
-      'Hear the shuffle of shoes',
-      'A hand on my shoulder',
-      'A turn and a groove',
-      'Oh, the sparks fly',
-      'From the strings of a guitar',
-      'Everybody’s dancing',
-      'Dancing in the dark',
+      { id: 'corner', text: 'Lights out on the corner' },
+      { id: 'shoes', text: 'Hear the shuffle of shoes' },
+      { id: 'shoulder', text: 'A hand on my shoulder' },
+      { id: 'groove', text: 'A turn and a groove' },
+      { id: 'sparks', text: 'Oh, the sparks fly' },
+      { id: 'guitar', text: 'From the strings of a guitar' },
+      { id: 'dancing', text: 'Everybody’s dancing' },
+      { id: 'dark', text: 'Dancing in the dark' },
     ],
   },
   {
@@ -96,14 +101,14 @@ const tracks = [
       es: 'Música instrumental lenta con percusión suave',
     },
     lines: [
-      'We left before the morning',
-      'With the moon above the pines',
-      'Past a little wooden bridge',
-      'Where the two streams intertwine',
-      'We followed every bend',
-      'Till the air was cool and still',
-      'With your voice in the valley',
-      'And my echo in the hills',
+      { id: 'morning', text: 'We left before the morning' },
+      { id: 'pines', text: 'With the moon above the pines' },
+      { id: 'bridge', text: 'Past a little wooden bridge' },
+      { id: 'streams', text: 'Where the two streams intertwine' },
+      { id: 'bend', text: 'We followed every bend' },
+      { id: 'air', text: 'Till the air was cool and still' },
+      { id: 'valley', text: 'With your voice in the valley' },
+      { id: 'hills', text: 'And my echo in the hills' },
     ],
   },
 ];
@@ -134,7 +139,6 @@ const labels = {
     library: 'Library',
     lyrics: 'Lyrics',
     lyricsFor: 'Lyrics for',
-    by: 'by',
     error: 'Couldn’t play this track. Press play to try again.',
   },
   es: {
@@ -152,7 +156,6 @@ const labels = {
     library: 'Biblioteca',
     lyrics: 'Letra',
     lyricsFor: 'Letra de',
-    by: 'de',
     error:
       'No se pudo reproducir la pista. Pulsa reproducir para volver a intentarlo.',
   },
@@ -171,6 +174,24 @@ const cover = {
     rotate: direction * -8,
   }),
 };
+
+const motionPreference =
+  typeof window !== 'undefined'
+    ? window.matchMedia('(prefers-reduced-motion: reduce)')
+    : undefined;
+
+function watchPreference(notify: () => void) {
+  motionPreference?.addEventListener('change', notify);
+  return () => motionPreference?.removeEventListener('change', notify);
+}
+
+function useReducedMotion() {
+  return useSyncExternalStore(
+    watchPreference,
+    () => motionPreference?.matches ?? false,
+    () => false,
+  );
+}
 
 function Panel({ children }: { children: ReactNode }) {
   const present = useIsPresent();
@@ -254,14 +275,8 @@ function Player({ lang }: { lang: Lang }) {
     player.play().catch((error: Error) => {
       if (error.name !== 'AbortError') setFailed(true);
     });
-    try {
-      if (!reduced) spectrum.current ??= connectSpectrum(player);
-      void spectrum.current?.resume().catch(() => {
-        // Audio analysis is optional; playback can continue without it.
-      });
-    } catch {
-      // Some browsers limit the number of active audio contexts.
-    }
+    spectrum.current ??= connectSpectrum(player);
+    spectrum.current?.resume();
   }
 
   function toggle() {
@@ -434,7 +449,7 @@ function Player({ lang }: { lang: Lang }) {
                   aria-label={`${t.lyricsFor} ${track.title}`}
                 >
                   {track.lines.map((line, i) => (
-                    <li key={i}>
+                    <li key={line.id}>
                       <button
                         aria-current={currentLine === i}
                         onClick={() => {
@@ -442,7 +457,7 @@ function Player({ lang }: { lang: Lang }) {
                           if (!playing) play(index);
                         }}
                       >
-                        {line}
+                        {line.text}
                       </button>
                     </li>
                   ))}
@@ -454,8 +469,10 @@ function Player({ lang }: { lang: Lang }) {
                       <button
                         aria-current={index === i}
                         onClick={() => (i === index ? toggle() : play(i))}
-                        aria-label={`${index === i && playing ? t.pause : t.play} ${item.title} ${t.by} ${item.artist}`}
                       >
+                        <span className="sr-only">
+                          {index === i && playing ? t.pause : t.play}
+                        </span>
                         <img
                           width="60"
                           height="60"

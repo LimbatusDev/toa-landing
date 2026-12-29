@@ -8,9 +8,10 @@ interface Props {
 	screenshots: Awaited<ReturnType<typeof getScreenshots>>;
 }
 
-const { screenshots } = Astro.props;
-const es = Astro.props.lang === 'es';
-const initial = 'now-playing';
+const { lang, screenshots } = Astro.props;
+const es = lang === 'es';
+const initial =
+	screenshots.find(({ id }) => id === 'now-playing') ?? screenshots[0];
 ---
 
 <section id="explore" aria-labelledby="explore-title" class="wrap">
@@ -24,8 +25,8 @@ const initial = 'now-playing';
 				role="tab"
 				id={`tab-${id}`}
 				aria-controls={`view-${id}`}
-				aria-selected={id === initial}
-				tabindex={id === initial ? 0 : -1}
+				aria-selected={id === initial.id}
+				tabindex={id === initial.id ? 0 : -1}
 			>
 				{title}
 			</button>
@@ -37,7 +38,7 @@ const initial = 'now-playing';
 				role="tabpanel"
 				id={`view-${id}`}
 				aria-labelledby={`tab-${id}`}
-				hidden={id !== initial}
+				hidden={id !== initial.id}
 			>
 				<a
 					data-zoom
@@ -72,7 +73,7 @@ const initial = 'now-playing';
 		))}
 	</noscript>
 </section>
-<ScreenshotViewer lang={Astro.props.lang} />
+<ScreenshotViewer {lang} initialSrc={initial.image.src} />
 
 <script>
 	import { moveSelection } from '../lib/selection';

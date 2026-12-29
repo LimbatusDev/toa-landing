@@ -3,6 +3,7 @@ import { ArrowUpRight, X } from 'lucide-react';
 import type { Lang } from '../lib/pages';
 interface Props {
 	lang: Lang;
+	initialSrc: string;
 }
 const es = Astro.props.lang === 'es';
 ---
@@ -12,7 +13,7 @@ const es = Astro.props.lang === 'es';
 	id="viewer"
 >
 	<div>
-		<a target="_blank" rel="noopener">
+		<a href={Astro.props.initialSrc} target="_blank" rel="noopener">
 			{es ? 'Abrir original' : 'Open original'} <ArrowUpRight size={18} />
 		</a>
 		<button aria-label={es ? 'Cerrar' : 'Close'}>
