@@ -20,7 +20,7 @@ interface Props {
 }
 const { lang, os, page } = Astro.props;
 const es = lang === 'es';
-const available = availableSystems.includes(os);
+const available = availableSystems.has(os);
 const instructions = {
 	linux: es
 		? [

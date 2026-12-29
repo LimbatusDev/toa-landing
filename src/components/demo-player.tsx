@@ -1,13 +1,14 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import {
   AnimatePresence,
-  motion,
+  LazyMotion,
   useInView,
   useIsPresent,
   useMotionTemplate,
   useMotionValue,
   useReducedMotion,
 } from 'motion/react';
+import * as m from 'motion/react-m';
 import {
   ListMusic,
   MicVocal,
@@ -30,6 +31,10 @@ const tracks = [
     artist: 'Elio Cruz',
     glow: '#fc883c',
     seconds: 24,
+    caption: {
+      en: 'Relaxed instrumental with a syncopated beat',
+      es: 'Música instrumental de ritmo suave y sincopado',
+    },
     lines: [
       'Meet me by the water',
       'When the sun is sinking low',
@@ -46,6 +51,10 @@ const tracks = [
     artist: 'Luna Sol',
     glow: '#00baff',
     seconds: 20,
+    caption: {
+      en: 'Midtempo instrumental with a pulsing bass',
+      es: 'Música instrumental a medio tiempo con bajo pulsante',
+    },
     lines: [
       'A boat without a name',
       'Is drifting out of view',
@@ -62,6 +71,10 @@ const tracks = [
     artist: 'Canto Sur',
     glow: '#f23923',
     seconds: 16,
+    caption: {
+      en: 'Upbeat instrumental with a steady dance beat',
+      es: 'Música instrumental con un ritmo de baile marcado',
+    },
     lines: [
       'Lights out on the corner',
       'Hear the shuffle of shoes',
@@ -78,6 +91,10 @@ const tracks = [
     artist: 'Monte Claro',
     glow: '#53cb91',
     seconds: 28,
+    caption: {
+      en: 'Slow instrumental with soft percussion',
+      es: 'Música instrumental lenta con percusión suave',
+    },
     lines: [
       'We left before the morning',
       'With the moon above the pines',
@@ -95,8 +112,15 @@ function clock(seconds: number) {
   return `0:${String(Math.floor(seconds)).padStart(2, '0')}`;
 }
 
+function captionSrc(caption: string, seconds: number) {
+  const end = clock(seconds).padStart(5, '0');
+  const vtt = `WEBVTT\n\n00:00.000 --> ${end}.000\n${caption}\n`;
+  return `data:text/vtt;charset=utf-8,${encodeURIComponent(vtt)}`;
+}
+
 const labels = {
   en: {
+    captions: 'English',
     position: 'Position in the song',
     of: 'of',
     repeat: 'Repeat song',
@@ -114,6 +138,7 @@ const labels = {
     error: 'Couldn’t play this track. Press play to try again.',
   },
   es: {
+    captions: 'Español',
     position: 'Posición en la canción',
     of: 'de',
     repeat: 'Repetir canción',
@@ -151,7 +176,7 @@ function Panel({ children }: { children: ReactNode }) {
   const present = useIsPresent();
   const reduced = useReducedMotion();
   return (
-    <motion.div
+    <m.div
       inert={!present}
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
@@ -159,11 +184,22 @@ function Panel({ children }: { children: ReactNode }) {
       transition={{ duration: reduced ? 0 : 0.18 }}
     >
       {children}
-    </motion.div>
+    </m.div>
   );
 }
 
+const loadAnimations = () =>
+  import('../lib/player-motion').then(({ domMax }) => domMax);
+
 export default function DemoPlayer({ lang }: { lang: Lang }) {
+  return (
+    <LazyMotion features={loadAnimations} strict>
+      <Player lang={lang} />
+    </LazyMotion>
+  );
+}
+
+function Player({ lang }: { lang: Lang }) {
   const t = labels[lang];
   const audio = useRef<HTMLAudioElement>(null);
   const spectrum = useRef<ReturnType<typeof connectSpectrum>>(undefined);
@@ -182,6 +218,7 @@ export default function DemoPlayer({ lang }: { lang: Lang }) {
   const [muted, setMuted] = useState(false);
   const [failed, setFailed] = useState(false);
   const track = tracks[index];
+  const caption = `[${track.caption[lang]}]`;
   const progress = Math.min(time / track.seconds, 1);
   const currentLine = Math.min(
     Math.floor(progress * track.lines.length),
@@ -257,10 +294,18 @@ export default function DemoPlayer({ lang }: { lang: Lang }) {
           if (index < tracks.length - 1) play(index + 1);
           else seek(0);
         }}
-      />
+      >
+        <track
+          kind="captions"
+          src={captionSrc(caption, track.seconds)}
+          srcLang={lang}
+          label={t.captions}
+          default
+        />
+      </audio>
       <div className="deck">
         <div className="sleeve" aria-hidden="true">
-          <motion.div
+          <m.div
             className="glow"
             initial={false}
             animate={{ backgroundColor: track.glow }}
@@ -270,7 +315,7 @@ export default function DemoPlayer({ lang }: { lang: Lang }) {
             <div className={playing ? 'vinyl spinning' : 'vinyl'} />
           </div>
           <AnimatePresence initial={false} custom={direction}>
-            <motion.img
+            <m.img
               key={index}
               custom={direction}
               variants={cover}
@@ -293,12 +338,13 @@ export default function DemoPlayer({ lang }: { lang: Lang }) {
           <div className="track-info" key={index}>
             <h3>{track.title}</h3>
             <p>{track.artist}</p>
+            <small>{caption}</small>
           </div>
         </div>
         <div className="seek" ref={seekBar}>
           <div className="wave" />
-          <motion.div className="wave filled" style={{ clipPath }} />
-          <motion.span className="playhead" style={{ left }} />
+          <m.div className="wave filled" style={{ clipPath }} />
+          <m.span className="playhead" style={{ left }} />
           <input
             type="range"
             min="0"
@@ -367,7 +413,7 @@ export default function DemoPlayer({ lang }: { lang: Lang }) {
               onClick={() => setLyrics(showLyrics)}
             >
               {lyrics === showLyrics && (
-                <motion.span
+                <m.span
                   className="selection"
                   layoutId={reduced ? undefined : 'player-view'}
                   transition={{ type: 'spring', stiffness: 480, damping: 36 }}

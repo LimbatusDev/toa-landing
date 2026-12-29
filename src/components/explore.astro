@@ -90,8 +90,14 @@ const initial = 'now-playing';
 			for (const effect of panel.getAnimations({ subtree: true }))
 				effect.cancel();
 			panel.classList.remove('leaving');
+			panel.hidden = panel !== from && panel !== to;
 		}
-		if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+		function finish() {
+			if (!from.inert) return;
+			from.hidden = true;
+			from.classList.remove('leaving');
+		}
+		if (matchMedia('(prefers-reduced-motion: reduce)').matches) return finish();
 
 		// Keep the outgoing panel visible only for the transition. The real
 		// selected tab and keyboard focus change immediately, even on fast skips.
@@ -100,7 +106,7 @@ const initial = 'now-playing';
 		const options = { duration: 310, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' };
 		if (!mini) {
 			const fade = from.animate({ opacity: [1, 0] }, options);
-			fade.onfinish = () => from.classList.remove('leaving');
+			fade.onfinish = finish;
 			to.animate(
 				{
 					opacity: [0, 1],
@@ -147,7 +153,7 @@ const initial = 'now-playing';
 			],
 			morph,
 		);
-		collapse.onfinish = () => from.classList.remove('leaving');
+		collapse.onfinish = finish;
 	}
 
 	function selectTab(selected: HTMLButtonElement) {
@@ -157,9 +163,7 @@ const initial = 'now-playing';
 		tabs[current].tabIndex = -1;
 		selected.ariaSelected = 'true';
 		selected.tabIndex = 0;
-		panels[current].hidden = true;
 		panels[current].inert = true;
-		panels[next].hidden = false;
 		panels[next].inert = false;
 		moveSelection(tabs[current], selected);
 		transition(panels[current], panels[next], Math.sign(next - current));
@@ -199,6 +203,7 @@ const initial = 'now-playing';
 		padding-block: clamp(28px, 5vw, 88px) clamp(55px, 6vw, 100px);
 	}
 	.tabs {
+		isolation: isolate;
 		display: flex;
 		flex-wrap: wrap;
 		justify-content: center;
@@ -210,7 +215,6 @@ const initial = 'now-playing';
 	}
 	button {
 		position: relative;
-		isolation: isolate;
 		padding: 11px 20px;
 		border-radius: 32px;
 		font-weight: 700;
@@ -226,6 +230,7 @@ const initial = 'now-playing';
 	button[aria-selected='true']::before {
 		content: '';
 		position: absolute;
+		pointer-events: none;
 		inset: 0;
 		z-index: -1;
 		border-radius: inherit;
@@ -247,13 +252,13 @@ const initial = 'now-playing';
 			0 28px 70px -10px #03062ead;
 	}
 	[role='tabpanel'] {
+		position: relative;
 		aspect-ratio: 1090 / 829;
 		border-radius: inherit;
 	}
-	.stage [hidden].leaving {
+	.stage .leaving {
 		position: absolute;
 		inset: 0;
-		display: block !important;
 		pointer-events: none;
 	}
 	.stage a {
@@ -261,14 +266,21 @@ const initial = 'now-playing';
 		border-radius: inherit;
 		cursor: zoom-in;
 	}
+	.stage a:focus-visible {
+		outline-offset: -4px;
+		outline-color: var(--cream);
+	}
 	img {
 		width: 100%;
 		border-radius: inherit;
 	}
-	#view-mini-player:is(:not([hidden]), .leaving) {
-		display: grid !important;
+	#view-mini-player:not([hidden]) {
+		display: grid;
 		place-items: center;
 		background: url('/brand/valley.webp') center / cover;
+	}
+	.stage:has(.leaving) [role='tabpanel']:not(#view-mini-player) {
+		z-index: 1;
 	}
 	#view-mini-player a {
 		width: min(86%, 480px);
@@ -292,7 +304,7 @@ const initial = 'now-playing';
 			padding: 10px clamp(10px, 3.2vw, 14px);
 			font-size: 15px;
 		}
-		#view-mini-player:is(:not([hidden]), .leaving) {
+		#view-mini-player:not([hidden]) {
 			background-image: url('/brand/valley-small.webp');
 			background-position: center 75%;
 		}

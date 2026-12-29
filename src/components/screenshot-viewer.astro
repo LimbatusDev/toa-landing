@@ -19,12 +19,25 @@ const es = Astro.props.lang === 'es';
 			<X />
 		</button>
 	</div>
-	<img alt="" />
+	<button
+		class="zoom"
+		aria-label={es ? 'Tamaño real' : 'Actual size'}
+		aria-pressed="false"
+	>
+		<img alt="" />
+	</button>
 </dialog>
 <script>
 	const viewer = document.querySelector<HTMLDialogElement>('#viewer')!;
 	const image = viewer.querySelector('img')!;
 	const original = viewer.querySelector('a')!;
+	const zoom = viewer.querySelector<HTMLButtonElement>('.zoom')!;
+	zoom.addEventListener('click', () => {
+		const expand = zoom.ariaPressed !== 'true';
+		zoom.ariaPressed = String(expand);
+		zoom.scrollLeft = (zoom.scrollWidth - zoom.clientWidth) / 2;
+		zoom.scrollTop = (zoom.scrollHeight - zoom.clientHeight) / 2;
+	});
 	viewer
 		.querySelector('button')!
 		.addEventListener('click', () => viewer.close());
@@ -45,11 +58,12 @@ const es = Astro.props.lang === 'es';
 					return;
 				event.preventDefault();
 				const thumbnail = link.querySelector('img')!;
-				original.href = image.src = link.href;
+				original.href = link.href;
+				image.src = link.href;
 				image.alt = thumbnail.alt;
-				image.width = thumbnail.width;
-				image.height = thumbnail.height;
-				image.style.aspectRatio = `${thumbnail.width} / ${thumbnail.height}`;
+				image.width = Number(thumbnail.getAttribute('width'));
+				image.height = Number(thumbnail.getAttribute('height'));
+				zoom.ariaPressed = 'false';
 				viewer.showModal();
 				viewer.querySelector('button')!.focus();
 			});
@@ -70,8 +84,7 @@ const es = Astro.props.lang === 'es';
 	dialog::backdrop {
 		background: #030624ef;
 	}
-	dialog[open],
-	dialog[open]::backdrop {
+	dialog[open] {
 		animation: enlarge 250ms var(--flow);
 	}
 	@keyframes enlarge {
@@ -98,6 +111,22 @@ const es = Astro.props.lang === 'es';
 	a:hover,
 	button:hover {
 		color: var(--cyan);
+	}
+	.zoom {
+		display: block;
+		padding: 0;
+		overflow: auto;
+		max-width: 95vw;
+		max-height: calc(92dvh - 60px);
+		border-radius: 12px;
+		cursor: zoom-in;
+	}
+	.zoom[aria-pressed='true'] {
+		cursor: zoom-out;
+	}
+	.zoom[aria-pressed='true'] img {
+		max-width: none;
+		max-height: none;
 	}
 	img {
 		width: auto;

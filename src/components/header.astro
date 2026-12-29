@@ -14,6 +14,7 @@ const { lang, slug } = Astro.props;
 const es = lang === 'es';
 const other = es ? 'en' : 'es';
 const home = pathFor(lang);
+const platform = platforms.some((os) => os === slug);
 ---
 
 <header>
@@ -36,17 +37,19 @@ const home = pathFor(lang);
 		<a href={`${home}#privacy`}>{es ? 'Privacidad' : 'Privacy'}</a>
 		<a
 			href={pathFor(lang, 'guides')}
-			aria-current={slug.startsWith('guides') ? 'page' : undefined}
+			aria-current={
+				slug === 'guides'
+					? 'page'
+					: slug.startsWith('guides/')
+						? 'location'
+						: undefined
+			}
 		>
 			{es ? 'Guías' : 'Guides'}
 		</a>
 		<a
-			aria-current={
-				platforms.some((os) => os === slug) ? 'location' : undefined
-			}
-			href={
-				platforms.some((os) => os === slug) ? '#downloads' : `${home}#downloads`
-			}
+			aria-current={platform ? 'location' : undefined}
+			href={platform ? '#downloads' : `${home}#downloads`}
 		>
 			{es ? 'Descargas' : 'Downloads'}
 		</a>
@@ -96,6 +99,13 @@ const home = pathFor(lang);
 	const language = document.querySelector<HTMLAnchorElement>('.language')!;
 	const preserveSection = () => {
 		language.hash = location.hash;
+		for (const link of document.querySelectorAll<HTMLAnchorElement>(
+			'body:not(.interior) #main-navigation a',
+		)) {
+			if (link.hash && link.hash === location.hash)
+				link.setAttribute('aria-current', 'location');
+			else link.removeAttribute('aria-current');
+		}
 	};
 	preserveSection();
 	window.addEventListener('hashchange', preserveSection);

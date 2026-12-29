@@ -93,7 +93,7 @@ const windowsAvailable = downloads.some((pkg) => pkg.os === 'windows');
 >
 	<div class="choices">
 		<h2 id="download-title">
-			{os && !availableSystems.includes(os) ? (
+			{os && !availableSystems.has(os) ? (
 				<span class="script">{es ? 'Disponibilidad' : 'Availability'}</span>
 			) : (
 				<>
@@ -198,7 +198,7 @@ const windowsAvailable = downloads.some((pkg) => pkg.os === 'windows');
 			current.map((id) => (
 				<p data-os={id} class="guide">
 					<a class="text-link" href={pathFor(lang, id)}>
-						{availableSystems.includes(id)
+						{availableSystems.has(id)
 							? es
 								? `Instalar en ${systems[id]}`
 								: `Install on ${systems[id]}`
@@ -237,13 +237,24 @@ const windowsAvailable = downloads.some((pkg) => pkg.os === 'windows');
 		<div class="methods" data-os={id}>
 			<h3>{es ? 'Descarga directa' : 'Direct downloads'}</h3>
 			{architectures
-				.filter((cpu) => id !== 'macos' || cpu.arch === 'aarch64')
+				.filter((cpu) => {
+					if (id === 'macos') return cpu.arch === 'aarch64';
+					if (id === 'windows' && !windowsAvailable)
+						return cpu.arch === 'x86_64';
+					return true;
+				})
 				.map((cpu) => {
 					const available = downloads.filter(
 						(pkg) => pkg.os === id && pkg.arch === cpu.arch,
 					);
 					return (
-						<div data-cpu={id === 'macos' ? undefined : cpu.arch}>
+						<div
+							data-cpu={
+								id === 'linux' || (id === 'windows' && windowsAvailable)
+									? cpu.arch
+									: undefined
+							}
+						>
 							{available.map(({ name, format, file }) => {
 								const icon = fileIcons.get(name);
 								const FileIcon =
@@ -400,6 +411,7 @@ const windowsAvailable = downloads.some((pkg) => pkg.os === 'windows');
 		margin-top: 32px;
 	}
 	.options {
+		isolation: isolate;
 		display: inline-flex;
 		padding: 5px;
 		background: #1a2160;
@@ -407,7 +419,6 @@ const windowsAvailable = downloads.some((pkg) => pkg.os === 'windows');
 	}
 	label {
 		position: relative;
-		isolation: isolate;
 		display: flex;
 		align-items: center;
 		justify-content: center;
@@ -427,6 +438,7 @@ const windowsAvailable = downloads.some((pkg) => pkg.os === 'windows');
 	label:has(:checked)::before {
 		content: '';
 		position: absolute;
+		pointer-events: none;
 		inset: 0;
 		z-index: -1;
 		border-radius: inherit;

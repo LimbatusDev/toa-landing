@@ -75,12 +75,14 @@ export const managerSystems = {
   scoop: 'windows',
   winget: 'windows',
 } as const;
-export const availableSystems = platforms.filter(
-  (os) =>
-    downloads.some((pkg) => pkg.os === os) ||
-    Object.entries(managers).some(
-      ([key, value]) =>
-        managerSystems[key as keyof typeof managers] === os &&
-        value === version,
-    ),
+export const availableSystems = new Set(
+  platforms.filter(
+    (os) =>
+      downloads.some((pkg) => pkg.os === os) ||
+      Object.entries(managers).some(
+        ([key, value]) =>
+          managerSystems[key as keyof typeof managers] === os &&
+          value === version,
+      ),
+  ),
 );

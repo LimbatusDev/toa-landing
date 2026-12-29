@@ -262,7 +262,7 @@ export function pages(lang: Lang) {
     ...platforms.map((os) => ({
       slug: os,
       title: es ? `Toa para ${systems[os]}` : `Toa for ${systems[os]}`,
-      description: availableSystems.includes(os)
+      description: availableSystems.has(os)
         ? descriptions[os]
         : es
           ? `La descarga de Toa para ${systems[os]} aún no está disponible. Consulta los requisitos y los métodos de instalación previstos.`

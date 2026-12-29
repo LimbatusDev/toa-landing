@@ -62,8 +62,16 @@ body {
   color: #f0f3ff;
 }
 .page-heading .script {
+  display: inline-block;
+  animation: platform-in 440ms var(--flow);
   letter-spacing: -0.02em;
   margin-left: 0.04em;
+}
+@keyframes platform-in {
+  from {
+    translate: 0 6px;
+    rotate: -2deg;
+  }
 }
 .reading-grid {
   display: grid;

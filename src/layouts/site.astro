@@ -25,7 +25,7 @@ const missing = slug === '404';
 const home = pathFor(lang);
 const os = platforms.find((id) => id === slug);
 const guide = slug.startsWith('guides/');
-const available = os && availableSystems.includes(os);
+const available = os && availableSystems.has(os);
 const title = os
 	? es
 		? `Toa — Reproductor de música para ${systems[os]} | ${available ? 'Descargas' : 'Disponibilidad'}`
@@ -76,7 +76,7 @@ const schema = !slug
 				image,
 				screenshot: screenshots.map(absolute),
 				applicationCategory: 'MultimediaApplication',
-				operatingSystem: availableSystems.map((id) => systems[id]),
+				operatingSystem: Array.from(availableSystems, (id) => systems[id]),
 				softwareVersion: version,
 				downloadUrl: absolute(`${home}#downloads`),
 				isAccessibleForFree: true,

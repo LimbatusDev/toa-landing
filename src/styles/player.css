@@ -230,12 +230,12 @@
 }
 .switch {
   justify-content: flex-start;
+  isolation: isolate;
   gap: 4px;
   margin-bottom: 20px;
 }
 .switch button {
   position: relative;
-  isolation: isolate;
   display: flex;
   align-items: center;
   gap: 10px;
@@ -246,6 +246,7 @@
 }
 .switch .selection {
   position: absolute;
+  pointer-events: none;
   inset: 0;
   z-index: -1;
   border-radius: inherit;
