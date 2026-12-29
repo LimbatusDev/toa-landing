@@ -1,0 +1,16 @@
+{
+  "version": "0.1.0",
+  "files": [
+    "SHA256SUMS",
+    "Toa-0.1.0-aarch64.AppImage",
+    "Toa-0.1.0-x86_64.AppImage",
+    "toa-0.1.0-1.aarch64.rpm",
+    "toa-0.1.0-1.x86_64.rpm",
+    "toa_0.1.0_amd64.deb",
+    "toa_0.1.0_arm64.deb"
+  ],
+  "aur": "available",
+  "homebrew": "pending",
+  "scoop": "pending",
+  "winget": "pending"
+}

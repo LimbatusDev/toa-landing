@@ -4,10 +4,12 @@ import '@fontsource/yellowtail/latin-400.css';
 import '../styles/global.css';
 import Hero from '../components/hero.astro';
 import DemoPlayer from '../components/demo-player.tsx';
+import Explore from '../components/explore.astro';
 import Features from '../components/features.astro';
 import Downloads from '../components/downloads.astro';
 import Community from '../components/community.astro';
 import { installation, repo } from '../lib/release';
+import { getScreenshots } from '../lib/screenshots';
 
 const title = 'Toa — Desktop Music and Podcast Player';
 const description =
@@ -16,6 +18,7 @@ const previewImage = new URL('/social-preview.png', Astro.site);
 const previewAlt = 'Toa — Let the music flow.';
 
 const { version } = await installation;
+const screenshots = await getScreenshots();
 const softwareApplication = {
 	'@context': 'https://schema.org',
 	'@type': 'SoftwareApplication',
@@ -23,7 +26,7 @@ const softwareApplication = {
 	description,
 	url: Astro.site,
 	image: previewImage,
-	screenshot: new URL('/player.webp', Astro.site),
+	screenshot: screenshots.map(({ image }) => new URL(image.src, Astro.site)),
 	applicationCategory: 'MultimediaApplication',
 	operatingSystem: ['Linux', 'macOS', 'Windows'],
 	softwareVersion: version,
@@ -102,6 +105,7 @@ const softwareApplication = {
 				</p>
 				<DemoPlayer client:visible={{ rootMargin: '250px' }} />
 			</section>
+			<Explore screenshots={screenshots} />
 			<Features />
 			<Downloads />
 		</main>

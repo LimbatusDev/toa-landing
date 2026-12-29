@@ -1,18 +1,7 @@
+import saved from './release.json' with { type: 'json' };
+
 export const repo = 'https://github.com/LimbatusDev/toa-player';
 export const aurUrl = 'https://aur.archlinux.org/packages/toa-player-bin';
-
-// Keep verified links usable when GitHub is unreachable or rate-limits the build.
-const fallback = {
-  version: '0.1.0',
-  files: new Set([
-    'toa_0.1.0_amd64.deb',
-    'toa_0.1.0_arm64.deb',
-    'toa-0.1.0-1.x86_64.rpm',
-    'toa-0.1.0-1.aarch64.rpm',
-    'Toa-0.1.0-x86_64.AppImage',
-    'Toa-0.1.0-aarch64.AppImage',
-  ]),
-};
 
 async function latestRelease() {
   try {
@@ -23,7 +12,12 @@ async function latestRelease() {
     if (!response.ok) throw new Error(`GitHub returned ${response.status}`);
     const release: { tag_name: string; assets: { name: string }[] } =
       await response.json();
-    if (!/^v\d+\.\d+\.\d+$/.test(release.tag_name) || !release.assets.length) {
+    if (
+      !/^v\d+\.\d+\.\d+$/.test(release.tag_name) ||
+      !release.assets.some(({ name }) =>
+        /\.(deb|rpm|AppImage|dmg|exe|zip)$/.test(name),
+      )
+    ) {
       throw new Error('Unexpected release metadata');
     }
     return {
@@ -31,8 +25,8 @@ async function latestRelease() {
       files: new Set(release.assets.map((asset) => asset.name)),
     };
   } catch (error) {
-    console.warn(`Using Toa v${fallback.version} downloads:`, error);
-    return fallback;
+    console.warn(`Using Toa v${saved.version} downloads:`, error);
+    return { version: saved.version, files: new Set(saved.files) };
   }
 }
 
