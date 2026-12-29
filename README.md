@@ -1,46 +1,36 @@
-# Astro Starter Kit: Minimal
+# Toa website
+
+This repository contains [toa.limbatus.com](https://toa.limbatus.com), the website for [Toa](https://github.com/LimbatusDev/toa-player), an open-source desktop music and podcast player. Visitors can try the interactive player and find downloads for Linux, macOS, and Windows.
+
+## Local development
+
+Use Node.js 22.23.4 or later and pnpm 12.31.0, as specified in [package.json](package.json). From the repository root, run:
 
 ```sh
-pnpm create astro@latest -- --template minimal
+pnpm install
+pnpm dev --background
 ```
 
-> 🧑‍🚀 **Seasoned astronaut?** Delete this file. Have fun!
+Open [localhost:4321](http://localhost:4321). Use `pnpm dev status` to check the server, `pnpm dev logs` to view its output, and `pnpm dev stop` to shut it down.
 
-## 🚀 Project Structure
+## Editing the site
 
-Inside of your Astro project, you'll see the following folders and files:
+- **Page and metadata:** [src/pages/index.astro](src/pages/index.astro) sets the page title, social previews, and order of the sections in [src/components/](src/components/).
+- **Player demo:** [demo-player.tsx](src/components/demo-player.tsx) contains the React player, track list, and lyrics. Each track’s zero-based index determines its audio and cover filenames. For example, the first track uses `public/audio/0.mp3` and `public/covers/0.webp`.
+- **Styles:** [global.css](src/styles/global.css) loads Tailwind CSS and defines shared styles. [player.css](src/styles/player.css) styles the demo. Individual Astro components also contain scoped styles.
 
-```text
-/
-├── public/
-├── src/
-│   └── pages/
-│       └── index.astro
-└── package.json
-```
+## Updating downloads
 
-Astro looks for `.astro` or `.md` files in the `src/pages/` directory. Each page is exposed as a route based on its file name.
+At build time, [release.ts](src/lib/release.ts) fetches the latest [Toa release](https://github.com/LimbatusDev/toa-player/releases/latest) from GitHub and checks AUR, Homebrew, WinGet, and Scoop independently. [downloads.astro](src/components/downloads.astro) matches release filenames to each platform and shows installation commands only for confirmed packages.
 
-There's nothing special about `src/components/`, but that's where we like to put any Astro/React/Vue/Svelte/Preact components.
+If the GitHub release lookup fails, the build logs a warning and uses the fallback version and files in `release.ts`. **Rebuild and redeploy the site** to pick up a new release or a package published later.
 
-Any static assets, like images, can be placed in the `public/` directory.
+## Checks and production build
 
-## 🧞 Commands
-
-All commands are run from the root of the project, from a terminal:
-
-| Command                | Action                                           |
-| :--------------------- | :----------------------------------------------- |
-| `pnpm install`         | Installs dependencies                            |
-| `pnpm dev`             | Starts local dev server at `localhost:4321`      |
-| `pnpm build`           | Build your production site to `./dist/`          |
-| `pnpm preview`         | Preview your build locally, before deploying     |
-| `pnpm format`          | Format project files with Prettier               |
-| `pnpm lint`            | Check code with ESLint                           |
-| `pnpm typecheck`       | Check Astro and TypeScript types                 |
-| `pnpm astro ...`       | Run CLI commands like `astro add`, `astro check` |
-| `pnpm astro -- --help` | Get help using the Astro CLI                     |
-
-## 👀 Want to learn more?
-
-Feel free to check [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).
+| Command          | Purpose                                      |
+| ---------------- | -------------------------------------------- |
+| `pnpm lint`      | Check the code with ESLint.                  |
+| `pnpm typecheck` | Check Astro and TypeScript types.            |
+| `pnpm format`    | Format project files in place with Prettier. |
+| `pnpm build`     | Generate the static site in `dist/`.         |
+| `pnpm preview`   | Serve the latest build locally for review.   |
