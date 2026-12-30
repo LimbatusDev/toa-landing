@@ -1,6 +1,6 @@
 ## Using the website
 
-Limbatus runs toa.limbatus.com. You can try the demo, read the guides and download Toa for free without an account. By using the website, you agree to these terms.
+Limbatus runs toa.limbatus.com. You can read the guides and download Toa for free without an account. By using the website, you agree to these terms.
 
 Use the site lawfully. Don’t disrupt access for others, try to access private systems or present a modified download as an official Toa release.
 
@@ -10,11 +10,9 @@ Toa is free software licensed under version 3 of the GNU General Public License 
 
 These website terms do not limit your rights under the GPL. Third-party components have their own licenses.
 
-## Music, podcasts and demo content
+## Music and podcasts
 
 You are responsible for having the right to play, download or share the content you use with Toa. The player’s license gives you no rights to other people’s recordings, lyrics or artwork.
-
-The tracks, lyrics and artwork in the web demo are available to try the player. For any other use, follow the applicable license or obtain permission from the rights holder where required.
 
 ## Downloads and external services
 
@@ -24,7 +22,7 @@ Package repositories, podcast hosts and services you connect to Toa have their o
 
 ## Availability and warranties
 
-Limbatus provides the website, guides and demo as they are. We can’t guarantee uninterrupted access or that every instruction will work on your system. The GPL sets out the warranty and liability provisions for the player. You keep any rights that applicable law does not allow you to waive.
+Limbatus provides the website and guides as they are. We can’t guarantee uninterrupted access or that every instruction will work on your system. The GPL sets out the warranty and liability provisions for the player. You keep any rights that applicable law does not allow you to waive.
 
 ## Changes and contact
 

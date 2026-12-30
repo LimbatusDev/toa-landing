@@ -158,7 +158,7 @@ const levels = [
 	<div class="tide outgoing" aria-hidden="true"></div>
 </div>
 <script>
-	// Keep Motion out of the initial render, including when visitors skip the demo.
+	// Keep Motion out of the initial render.
 	const observer = new IntersectionObserver(
 		(entries) => {
 			if (!entries.some((entry) => entry.isIntersecting)) return;

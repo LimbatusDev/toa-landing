@@ -1,6 +1,6 @@
 ## Visiting the website
 
-Limbatus runs toa.limbatus.com. You can use the site and the demo without an account. We don’t use advertising, tracking cookies or analytics scripts. The demo plays sample tracks from this site and has no access to your music library.
+Limbatus runs toa.limbatus.com. You can use the site without an account. We don’t use advertising, tracking cookies or analytics scripts.
 
 [Vercel](https://vercel.com/legal/privacy-notice) hosts the site. To deliver pages and files, troubleshoot errors and protect the site, Vercel processes technical information such as your IP address, the requested URL, the time of the request and browser information. This information may appear in server logs.
 

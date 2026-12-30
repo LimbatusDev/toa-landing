@@ -254,10 +254,6 @@ h2 {
   line-height: 1.5;
   text-wrap: balance;
 }
-#demo {
-  padding: clamp(96px, 10vw, 184px) 0 70px;
-  text-align: center;
-}
 @media (max-width: 760px) {
   .wrap {
     width: 89%;

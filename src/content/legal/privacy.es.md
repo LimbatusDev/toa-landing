@@ -1,6 +1,6 @@
 ## Cuando visitas el sitio web
 
-Limbatus gestiona toa.limbatus.com. Puedes usar el sitio y la demo sin crear una cuenta. No usamos publicidad, cookies de seguimiento ni herramientas de analítica en la página. La demo reproduce canciones de muestra alojadas en este sitio y no tiene acceso a tu biblioteca de música.
+Limbatus gestiona toa.limbatus.com. Puedes usar el sitio sin crear una cuenta. No usamos publicidad, cookies de seguimiento ni herramientas de analítica en la página.
 
 [Vercel](https://vercel.com/legal/privacy-notice) aloja el sitio. Para servir las páginas y los archivos, resolver errores y proteger el sitio, Vercel trata datos técnicos como tu dirección IP, la URL solicitada, la hora de la solicitud e información del navegador. Estos datos pueden aparecer en los registros del servidor.
 

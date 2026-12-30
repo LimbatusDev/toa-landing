@@ -1,6 +1,6 @@
 # Toa website
 
-This repository contains [toa.limbatus.com](https://toa.limbatus.com), the website for [Toa](https://github.com/LimbatusDev/toa-player), an open-source desktop music and podcast player. Visitors can try the interactive player and find downloads for Linux, macOS, and Windows.
+This repository contains [toa.limbatus.com](https://toa.limbatus.com), the website for [Toa](https://github.com/LimbatusDev/toa-player), an open-source desktop music and podcast player. Visitors can browse screenshots and find downloads for Linux, macOS, and Windows.
 
 ## Local development
 
@@ -17,11 +17,10 @@ Open [localhost:4321](http://localhost:4321). Use `pnpm dev status` to check the
 
 - **Routes and languages:** [pages.ts](src/lib/pages.ts) defines the English and Spanish pages, metadata and guide content. [The route template](src/pages/%5B...path%5D.astro) renders both sets of URLs, with `/es/` for Spanish. [The shared layout](src/layouts/site.astro) handles canonical URLs, language alternatives, social metadata and JSON-LD.
 - **Social cards:** run `pnpm social` with Google Chrome installed after changing titles, screenshots or routes. Review and commit the generated 1200 × 630 JPEGs under `public/social/`.
-- **Player demo:** [demo-player.tsx](src/components/demo-player.tsx) contains the React player, track list, and lyrics. Each track’s zero-based index determines its audio and cover filenames. For example, the first track uses `public/audio/0.mp3`, `public/covers/0.webp` and `public/covers/0-thumb.webp` (144 × 144).
 - **Explore Toa:** [screenshots.ts](src/lib/screenshots.ts) supplies the tabs, image descriptions and structured data. Library reuses the hero’s `public/player*.webp` files. Astro generates responsive WebP images for the other four views from `src/assets/screenshots/`.
 - **Press kit:** `/press/` and `/es/press/` share [the official logos and product descriptions](src/lib/press.ts). The build generates `/press-kit.zip` from both descriptions, the SVGs and the original gallery files.
 - **Desktop reference:** check [keyboard shortcuts](src/components/shortcuts.astro) against the [player guide](https://github.com/LimbatusDev/toa-player/blob/main/docs/user-guide.md#keyboard-shortcuts). Review [system requirements](src/components/requirements.astro) when the player changes its build targets or package sizes. Disk usage estimates exclude media and user data.
-- **Styles:** [global.css](src/styles/global.css) loads Tailwind CSS and defines shared styles. [player.css](src/styles/player.css) styles the demo. Individual Astro components also contain scoped styles.
+- **Styles:** [global.css](src/styles/global.css) loads Tailwind CSS and defines shared styles. Individual Astro components also contain scoped styles.
 
 ### Refreshing the gallery
 
@@ -31,7 +30,7 @@ With [uv](https://docs.astral.sh/uv/) and the [player’s build dependencies](ht
 pnpm screenshots /path/to/toa-player
 ```
 
-This builds [screenshots.rs](scripts/screenshots.rs) in a temporary copy of the player’s local `HEAD`. Slint renders Now Playing, Equalizer, Podcasts and Mini Player with sample data and the demo artwork. Review the four PNGs before committing. Normal site builds use the checked-in images and need no Rust tooling.
+This builds [screenshots.rs](scripts/screenshots.rs) in a temporary copy of the player’s local `HEAD`. Slint renders Now Playing, Equalizer, Podcasts and Mini Player with sample data and the artwork in `scripts/covers/`. Review the four PNGs before committing. Normal site builds use the checked-in images and need no Rust tooling.
 
 ## Updating downloads
 

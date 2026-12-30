@@ -3,7 +3,6 @@ import { languages, pages, pathFor, type Lang, type Page } from '../lib/pages';
 import { platforms } from '../lib/release';
 import Layout from '../layouts/site.astro';
 import Hero from '../components/hero.astro';
-import DemoPlayer from '../components/demo-player.tsx';
 import Explore from '../components/explore.astro';
 import Features from '../components/features.astro';
 import Downloads from '../components/downloads.astro';
@@ -28,7 +27,6 @@ interface Props {
 	page: Page;
 }
 const { lang, page } = Astro.props;
-const es = lang === 'es';
 const os = platforms.find((os) => os === page.slug);
 const screenshots = page.slug ? [] : await getScreenshots(lang);
 ---
@@ -37,18 +35,6 @@ const screenshots = page.slug ? [] : await getScreenshots(lang);
 	{!page.slug ? (
 		<>
 			<Hero {lang} />
-			<section id="demo" aria-labelledby="demo-title" class="wrap">
-				<h2 id="demo-title">
-					{es ? 'Prueba ' : 'Take Toa for a '}
-					<span class="script">{es ? 'Toa.' : 'spin.'}</span>
-				</h2>
-				<p class="lead">
-					{es
-						? 'Elige una canción, arrastra la onda o salta a un verso de la letra.'
-						: 'Pick a track, drag the wave, or jump to a line in the lyrics.'}
-				</p>
-				<DemoPlayer {lang} client:visible />
-			</section>
 			<Explore {screenshots} {lang} />
 			<Features {lang} />
 			<Downloads {lang} />

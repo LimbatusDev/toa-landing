@@ -305,8 +305,8 @@ export function pages(lang: Lang) {
       slug: 'terms',
       title: es ? 'Términos de uso de Toa' : 'Toa terms of use',
       description: es
-        ? 'Estos términos se aplican al sitio web de Toa y a su demo. La licencia GNU GPL v3 rige el uso, la modificación y la distribución del reproductor de escritorio.'
-        : 'These terms cover the Toa website and its demo. The GNU GPL v3 governs how you can use, modify and distribute the desktop player.',
+        ? 'Estos términos se aplican al sitio web de Toa. La licencia GNU GPL v3 rige el uso, la modificación y la distribución del reproductor de escritorio.'
+        : 'These terms cover the Toa website. The GNU GPL v3 governs how you can use, modify and distribute the desktop player.',
     },
     {
       slug: 'privacy',

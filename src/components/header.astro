@@ -1,5 +1,5 @@
 ---
-import { ArrowUpRight, Globe, Menu, X } from 'lucide-react';
+import { Globe, Menu, X } from 'lucide-react';
 import { siGithub } from 'simple-icons';
 import { pathFor, type Lang } from '../lib/pages';
 import { platforms, repo } from '../lib/release';
@@ -31,52 +31,50 @@ const defaultOs = slug.startsWith('guides/install-') ? 'linux' : undefined;
 		<Menu />
 		<X />
 	</button>
-	<nav aria-label={es ? 'Principal' : 'Main'} id="main-navigation">
-		<a href={`${home}#demo`}>Demo</a>
-		<a href={`${home}#explore`}>{es ? 'Galería' : 'Explore'}</a>
-		<a href={`${home}#features`}>{es ? 'Funciones' : 'Features'}</a>
-		<a href={`${home}#privacy`}>{es ? 'Privacidad' : 'Privacy'}</a>
-		<a
-			href={pathFor(lang, 'guides')}
-			aria-current={
-				slug === 'guides'
-					? 'page'
-					: slug.startsWith('guides/')
-						? 'location'
-						: undefined
-			}
-		>
-			{es ? 'Guías' : 'Guides'}
-		</a>
-		<a
-			aria-current={platform ? 'location' : undefined}
-			data-default-os={defaultOs}
-			href={
-				platform
-					? '#downloads'
-					: `${home}${defaultOs ? `?os=${defaultOs}` : ''}#downloads`
-			}
-		>
-			{es ? 'Descargas' : 'Downloads'}
-		</a>
-	</nav>
-	<div class="tools">
-		<a
-			class="language"
-			href={pathFor(other, slug)}
-			lang={other}
-			hreflang={other}
-			aria-label={es ? 'EN · English' : 'ES · Español'}
-		>
-			<Globe size={17} />
-			{other.toUpperCase()}
-		</a>
-		<a class="github" href={repo} aria-label="GitHub">
-			<BrandIcon icon={siGithub} size={20} />
-			<span>GitHub</span>
-			<ArrowUpRight size={17} />
-		</a>
+	<div id="main-navigation">
+		<nav aria-label={es ? 'Principal' : 'Main'}>
+			<a href={`${home}#features`}>{es ? 'Funciones' : 'Features'}</a>
+			<a
+				href={pathFor(lang, 'guides')}
+				aria-current={
+					slug === 'guides'
+						? 'page'
+						: slug.startsWith('guides/')
+							? 'location'
+							: undefined
+				}
+			>
+				{es ? 'Guías' : 'Guides'}
+			</a>
+		</nav>
+		<div class="tools">
+			<a
+				class="language"
+				href={pathFor(other, slug)}
+				lang={other}
+				hreflang={other}
+				aria-label={es ? 'EN · English' : 'ES · Español'}
+			>
+				<Globe size={17} />
+				{other.toUpperCase()}
+			</a>
+			<a class="github" href={repo} aria-label="GitHub">
+				<BrandIcon icon={siGithub} />
+			</a>
+		</div>
 	</div>
+	<a
+		class="button primary"
+		aria-current={platform ? 'location' : undefined}
+		data-default-os={defaultOs}
+		href={
+			platform
+				? '#downloads'
+				: `${home}${defaultOs ? `?os=${defaultOs}` : ''}#downloads`
+		}
+	>
+		{es ? 'Descargar' : 'Download'}
+	</a>
 </header>
 <script>
 	const menu = document.querySelector<HTMLButtonElement>('.menu')!;
@@ -106,7 +104,7 @@ const defaultOs = slug.startsWith('guides/install-') ? 'linux' : undefined;
 	const preserveSection = () => {
 		language.hash = location.hash;
 		for (const link of document.querySelectorAll<HTMLAnchorElement>(
-			'body:not(.interior) #main-navigation a',
+			'body:not(.interior) header :is(nav a, .button)',
 		)) {
 			if (link.hash && link.hash === location.hash)
 				link.setAttribute('aria-current', 'location');
@@ -123,13 +121,14 @@ const defaultOs = slug.startsWith('guides/install-') ? 'linux' : undefined;
 		z-index: 2;
 		display: flex;
 		align-items: center;
-		justify-content: space-between;
+		gap: 16px;
 		width: min(88%, 1240px);
 		margin: auto;
 		padding-top: clamp(24px, 2.2vw, 36px);
 		font-size: 16px;
 		font-weight: 600;
 	}
+	#main-navigation,
 	nav,
 	.tools,
 	.github,
@@ -137,20 +136,24 @@ const defaultOs = slug.startsWith('guides/install-') ? 'linux' : undefined;
 		display: flex;
 		align-items: center;
 	}
+	#main-navigation {
+		flex: 1;
+	}
 	nav {
+		margin-inline: auto;
 		gap: clamp(21px, 2.35vw, 40px);
 	}
 	nav a,
-	.language {
+	.tools a {
 		padding: 10px 0;
 		transition: color 180ms;
 	}
 	nav a:hover,
 	nav a[aria-current],
-	.language:hover {
+	.tools a:hover {
 		color: var(--cyan);
 	}
-	@media (min-width: 901px) {
+	@media (min-width: 761px) {
 		nav a {
 			position: relative;
 		}
@@ -175,19 +178,14 @@ const defaultOs = slug.startsWith('guides/install-') ? 'linux' : undefined;
 		font-size: 14px;
 		gap: 6px;
 	}
-	.github {
-		padding: 10px 18px;
-		border-radius: 99px;
-		border: 1px solid #c1d7ff70;
-		gap: 9px;
-		background: #b9d3ff09;
-		transition:
-			background 0.2s,
-			border-color 0.2s;
+	.tools .github {
+		padding: 10px;
+		border-radius: 50%;
 	}
-	.github:hover {
-		background: #b9d3ff20;
-		border-color: #c1d7ffcc;
+	.button {
+		height: 46px;
+		padding-inline: 22px;
+		font-size: 16px;
 	}
 	.menu {
 		display: none;
@@ -195,13 +193,6 @@ const defaultOs = slug.startsWith('guides/install-') ? 'linux' : undefined;
 	@media (max-width: 1100px) {
 		header {
 			width: 90%;
-		}
-		.github {
-			padding: 10px;
-		}
-		.github span,
-		.github :global(svg:last-child) {
-			display: none;
 		}
 	}
 	@media (max-width: 900px) {
@@ -212,10 +203,25 @@ const defaultOs = slug.startsWith('guides/install-') ? 'linux' : undefined;
 		.home :global(svg) {
 			width: 88px;
 		}
-		.tools {
-			margin-left: auto;
-			gap: 14px;
+		.button {
+			height: 44px;
+			padding-inline: 18px;
 		}
+	}
+	@media (max-width: 760px) {
+		header {
+			flex-wrap: wrap;
+		}
+		#main-navigation {
+			order: 1;
+			flex-basis: 100%;
+			flex-wrap: wrap;
+		}
+		.button {
+			margin-left: auto;
+		}
+	}
+	@media (max-width: 760px) and (scripting: enabled) {
 		.menu {
 			order: 1;
 			display: grid;
@@ -227,14 +233,12 @@ const defaultOs = slug.startsWith('guides/install-') ? 'linux' : undefined;
 		.menu[aria-expanded='true'] :global(svg:first-child) {
 			display: none;
 		}
-		nav {
+		#main-navigation {
 			display: none;
 			position: absolute;
 			inset: calc(100% + 10px) 0 auto;
-			flex-direction: column;
-			gap: 2px;
+			flex-flow: column nowrap;
 			align-items: stretch;
-			text-align: center;
 			padding: 14px;
 			background: #0b1457fc;
 			box-shadow: 0 16px 50px #03063180;
@@ -243,10 +247,23 @@ const defaultOs = slug.startsWith('guides/install-') ? 'linux' : undefined;
 			max-height: calc(100dvh - 86px);
 			overflow: auto;
 		}
-		header:has(.menu[aria-expanded='true']) nav {
+		.menu[aria-expanded='true'] + #main-navigation {
 			display: flex;
 			transform-origin: top right;
 			animation: open-menu 230ms var(--flow);
+		}
+		nav {
+			flex-direction: column;
+			align-items: stretch;
+			text-align: center;
+			margin-inline: 0;
+			gap: 2px;
+		}
+		.tools {
+			justify-content: center;
+			border-top: 1px solid var(--line);
+			margin-top: 8px;
+			padding-top: 8px;
 		}
 		@keyframes open-menu {
 			from {

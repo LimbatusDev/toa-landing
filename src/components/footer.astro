@@ -1,7 +1,6 @@
 ---
 import { ArrowUp } from 'lucide-react';
 import { type Lang, pathFor } from '../lib/pages';
-import { platforms, systems } from '../lib/release';
 import Logo from './logo.astro';
 interface Props {
 	lang: Lang;
@@ -16,20 +15,11 @@ const es = lang === 'es';
 		<Logo />
 	</a>
 	<nav aria-label={es ? 'Pie de página' : 'Footer'}>
-		{platforms.map((os) => (
-			<a data-platform={os} href={pathFor(lang, os)}>
-				{systems[os]}
-			</a>
-		))}
-		<a href={pathFor(lang, 'guides')}>{es ? 'Guías' : 'Guides'}</a>
-		<a href={pathFor(lang, 'shortcuts')}>
-			{es ? 'Atajos de teclado' : 'Shortcuts'}
-		</a>
-		<a href={pathFor(lang, 'changelog')}>{es ? 'Novedades' : 'Changelog'}</a>
-		<a href={pathFor(lang, 'press')}>{es ? 'Kit de prensa' : 'Press kit'}</a>
 		<a href={localFaq ? '#faq' : `${pathFor(lang)}#faq`}>
 			{es ? 'Preguntas frecuentes' : 'FAQ'}
 		</a>
+		<a href={pathFor(lang, 'changelog')}>{es ? 'Novedades' : 'Changelog'}</a>
+		<a href={pathFor(lang, 'press')}>{es ? 'Kit de prensa' : 'Press kit'}</a>
 	</nav>
 	<a class="top" href="#home" aria-label={es ? 'Volver arriba' : 'Back to top'}>
 		<ArrowUp size={21} />
@@ -73,7 +63,7 @@ const es = lang === 'es';
 		padding-top: 24px;
 	}
 	nav {
-		justify-content: center;
+		column-gap: clamp(16px, 2.35vw, 32px);
 		row-gap: 12px;
 	}
 	a {
@@ -94,19 +84,22 @@ const es = lang === 'es';
 		border-radius: 50%;
 		border: 1px solid #ffffff60;
 	}
-	@media (max-width: 1100px) {
+	@media (max-width: 700px) {
 		footer > nav {
 			order: 1;
 			width: 100%;
-		}
-		nav {
-			justify-content: flex-start;
 		}
 		.legal {
 			order: 2;
 		}
 		footer :global(.logo) {
 			width: 74px;
+		}
+	}
+	@media (max-width: 420px) {
+		footer > nav {
+			flex-direction: column;
+			align-items: flex-start;
 		}
 	}
 </style>

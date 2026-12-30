@@ -201,14 +201,8 @@ const structuredData = JSON.stringify({
 		<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
 	</head>
 	<body id="home" class:list={{ interior: slug }}>
-		<a class="skip" href={slug ? '#main' : '#demo'}>
-			{slug
-				? es
-					? 'Ir al contenido'
-					: 'Skip to content'
-				: es
-					? 'Probar la demo'
-					: 'Skip to interactive demo'}
+		<a class="skip" href="#main">
+			{es ? 'Ir al contenido' : 'Skip to content'}
 		</a>
 		<Header {lang} slug={missing ? '' : slug} />
 		<main id="main">

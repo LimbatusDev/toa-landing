@@ -1,5 +1,5 @@
 ---
-import { Download, Play } from 'lucide-react';
+import { Download } from 'lucide-react';
 import { library } from '../lib/screenshots';
 import type { Lang } from '../lib/pages';
 interface Props {
@@ -55,10 +55,6 @@ const es = lang === 'es';
 					{es ? 'Descargar Toa' : 'Download Toa'}
 				</span>
 			</a>
-			<a class="button secondary" href="#demo">
-				<Play size={18} fill="currentColor" />{' '}
-				{es ? 'Probar demo' : 'Try the demo'}
-			</a>
 		</div>
 		<small>
 			{es
@@ -68,12 +64,8 @@ const es = lang === 'es';
 	</div>
 	<a
 		class="preview"
-		href="#demo"
-		aria-label={
-			es
-				? 'Probar el reproductor interactivo'
-				: 'Try the interactive player demo'
-		}
+		href="#explore"
+		aria-label={es ? 'Ver capturas de Toa' : 'View Toa screenshots'}
 	>
 		<img
 			{...library(lang)}
@@ -322,10 +314,6 @@ const es = lang === 'es';
 		text-wrap: balance;
 	}
 	.actions {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 16px;
-		justify-content: center;
 		margin-top: 29px;
 		animation: arrive 0.55s both;
 	}
@@ -352,15 +340,6 @@ const es = lang === 'es';
 		z-index: -1;
 		background: #070b4075;
 		filter: blur(16px);
-	}
-	.secondary {
-		border: 1px solid #d9e7ff9c;
-		background: #0b155861;
-		backdrop-filter: blur(12px);
-	}
-	.secondary:hover {
-		background: #152365ad;
-		border-color: white;
 	}
 	.preview {
 		position: relative;
@@ -471,9 +450,6 @@ const es = lang === 'es';
 			width: 88%;
 			margin-top: 86px;
 		}
-		.actions {
-			gap: 10px;
-		}
 		.valley {
 			background-image:
 				linear-gradient(#070b40d9, #0c175a70 46%, transparent 62%),
@@ -535,15 +511,6 @@ const es = lang === 'es';
 			background-image: url('/brand/valley-small.webp');
 			background-size: 100% max(100%, 163vw);
 			height: clamp(631px, 456px + 50vw, 775px);
-		}
-	}
-	@media (max-width: 416px) {
-		.actions .button {
-			padding: 0 9px;
-			font-size: 14px;
-		}
-		.actions :global(svg) {
-			display: none;
 		}
 	}
 </style>

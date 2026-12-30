@@ -1,6 +1,6 @@
 ## Uso del sitio web
 
-Limbatus gestiona toa.limbatus.com. Puedes probar la demo, consultar las guías y descargar Toa gratis sin crear una cuenta. Al usar el sitio, aceptas estos términos.
+Limbatus gestiona toa.limbatus.com. Puedes consultar las guías y descargar Toa gratis sin crear una cuenta. Al usar el sitio, aceptas estos términos.
 
 Usa el sitio de acuerdo con la ley. No impidas el acceso de otras personas ni intentes entrar en sistemas privados. No presentes una descarga modificada como una versión oficial de Toa.
 
@@ -10,11 +10,9 @@ Toa es software libre y se distribuye bajo la versión 3 de la Licencia Pública
 
 Estos términos del sitio web no limitan los derechos que te otorga la GPL. Los componentes de terceros tienen sus propias licencias.
 
-## Música, pódcasts y contenido de la demo
+## Música y pódcasts
 
 Te corresponde comprobar que tienes derecho a reproducir, descargar o compartir el contenido que usas con Toa. La licencia del reproductor no te otorga derechos sobre grabaciones, letras ni portadas de otras personas.
-
-Las canciones, las letras y las portadas de la demo web están disponibles para probar el reproductor. Para otros usos, consulta la licencia aplicable o pide permiso al titular de los derechos cuando sea necesario.
 
 ## Descargas y servicios externos
 
@@ -24,7 +22,7 @@ Los repositorios de paquetes, los proveedores de pódcasts y los servicios que c
 
 ## Disponibilidad y garantías
 
-Limbatus ofrece el sitio, las guías y la demo tal como están. No podemos garantizar el acceso ininterrumpido ni que todas las instrucciones funcionen en tu equipo. La GPL establece las condiciones de garantía y responsabilidad del reproductor. Conservas todos los derechos irrenunciables que te reconoce la legislación aplicable.
+Limbatus ofrece el sitio y las guías tal como están. No podemos garantizar el acceso ininterrumpido ni que todas las instrucciones funcionen en tu equipo. La GPL establece las condiciones de garantía y responsabilidad del reproductor. Conservas todos los derechos irrenunciables que te reconoce la legislación aplicable.
 
 ## Cambios y contacto
 
