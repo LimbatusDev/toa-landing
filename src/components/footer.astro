@@ -31,16 +31,27 @@ const es = lang === 'es';
 			{es ? 'Preguntas frecuentes' : 'FAQ'}
 		</a>
 	</nav>
-	<p>
-		{es ? 'Creado por ' : 'Made by '}
-		<a href="https://limbatus.com">Limbatus</a>.
-	</p>
 	<a class="top" href="#home" aria-label={es ? 'Volver arriba' : 'Back to top'}>
 		<ArrowUp size={21} />
 	</a>
+	<div class="legal">
+		<p>
+			{es ? 'Creado por ' : 'Made by '}
+			<a href="https://limbatus.com">Limbatus</a>.
+		</p>
+		<nav aria-label={es ? 'Información legal' : 'Legal'}>
+			<a href={pathFor(lang, 'terms')}>
+				{es ? 'Términos de uso' : 'Terms of use'}
+			</a>
+			<a href={pathFor(lang, 'privacy')}>
+				{es ? 'Política de privacidad' : 'Privacy policy'}
+			</a>
+		</nav>
+	</div>
 </footer>
 <style>
 	footer,
+	.legal,
 	nav {
 		display: flex;
 		align-items: center;
@@ -53,6 +64,13 @@ const es = lang === 'es';
 		padding-block: 36px 50px;
 		justify-content: space-between;
 		color: var(--pale);
+	}
+	.legal {
+		width: 100%;
+		justify-content: space-between;
+		border-top: 1px solid var(--line);
+		margin-top: 12px;
+		padding-top: 24px;
 	}
 	nav {
 		justify-content: center;
@@ -76,11 +94,16 @@ const es = lang === 'es';
 		border-radius: 50%;
 		border: 1px solid #ffffff60;
 	}
-	@media (max-width: 1268px) {
-		nav {
+	@media (max-width: 1100px) {
+		footer > nav {
 			order: 1;
 			width: 100%;
+		}
+		nav {
 			justify-content: flex-start;
+		}
+		.legal {
+			order: 2;
 		}
 		footer :global(.logo) {
 			width: 74px;

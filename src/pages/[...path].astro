@@ -12,6 +12,7 @@ import FAQ from '../components/faq.astro';
 import Platform from '../components/platform.astro';
 import Reading from '../components/reading.astro';
 import Press from '../components/press.astro';
+import Legal from '../components/legal.astro';
 import { getScreenshots } from '../lib/screenshots';
 
 export function getStaticPaths() {
@@ -58,6 +59,8 @@ const screenshots = page.slug ? [] : await getScreenshots(lang);
 		<Platform {os} {lang} {page} />
 	) : page.slug === 'press' ? (
 		<Press {lang} {page} />
+	) : page.slug === 'terms' || page.slug === 'privacy' ? (
+		<Legal {lang} {page} />
 	) : (
 		<Reading {lang} {page} />
 	)}

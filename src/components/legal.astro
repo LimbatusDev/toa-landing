@@ -1,0 +1,82 @@
+---
+import { ArrowUpRight } from 'lucide-react';
+import { pathFor, type Lang, type Page } from '../lib/pages';
+import { repo } from '../lib/release';
+import { Content as PrivacyEn } from '../content/legal/privacy.en.md';
+import { Content as PrivacyEs } from '../content/legal/privacy.es.md';
+import { Content as TermsEn } from '../content/legal/terms.en.md';
+import { Content as TermsEs } from '../content/legal/terms.es.md';
+
+interface Props {
+	lang: Lang;
+	page: Page;
+}
+const { lang, page } = Astro.props;
+const es = lang === 'es';
+const privacy = page.slug === 'privacy';
+const legalPage = privacy
+	? { en: PrivacyEn, es: PrivacyEs, updated: '2026-12-30' }
+	: { en: TermsEn, es: TermsEs, updated: '2026-12-30' };
+const Content = legalPage[lang];
+const dateFormat = new Intl.DateTimeFormat(lang, {
+	dateStyle: 'long',
+	timeZone: 'UTC',
+});
+const links = privacy
+	? [
+			[
+				es ? 'Aviso de privacidad del reproductor' : 'Player privacy notice',
+				`${repo}/blob/main/PRIVACY${es ? '.es' : ''}.md`,
+			],
+			[es ? 'Términos de uso' : 'Terms of use', pathFor(lang, 'terms')],
+		]
+	: [
+			['GNU GPL v3.0', `${repo}/blob/main/LICENSE`],
+			[
+				es ? 'Licencias de terceros' : 'Third-party notices',
+				`${repo}/blob/main/THIRD-PARTY-NOTICES`,
+			],
+			[
+				es ? 'Política de privacidad' : 'Privacy policy',
+				pathFor(lang, 'privacy'),
+			],
+		];
+---
+
+<div class="wrap page-heading">
+	<h1>{page.title}</h1>
+	<p class="lead">{page.description}</p>
+	<p class="updated">
+		{es ? 'Última actualización: ' : 'Last updated: '}
+		<time datetime={legalPage.updated}>
+			{dateFormat.format(new Date(legalPage.updated))}
+		</time>
+	</p>
+</div>
+<div class="wrap reading-grid">
+	<article>
+		<Content />
+	</article>
+	<aside>
+		<h2>{es ? 'Documentos relacionados' : 'Related documents'}</h2>
+		{links.map(([title, href]) => (
+			<a {href}>
+				{title} <ArrowUpRight size={18} />
+			</a>
+		))}
+	</aside>
+</div>
+
+<style>
+	.updated {
+		color: var(--pale);
+		margin-block: 18px 40px;
+		text-wrap: balance;
+	}
+	article :global(h2:not(:first-child)) {
+		margin-top: 40px;
+	}
+	article :global(strong) {
+		color: var(--cream);
+	}
+</style>

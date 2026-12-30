@@ -301,6 +301,20 @@ export function pages(lang: Lang) {
         ? 'Versiones publicadas de Toa, notas de cada lanzamiento y enlaces a los paquetes originales.'
         : 'Published versions of Toa, release notes and original download packages.',
     },
+    {
+      slug: 'terms',
+      title: es ? 'Términos de uso de Toa' : 'Toa terms of use',
+      description: es
+        ? 'Estos términos se aplican al sitio web de Toa y a su demo. La licencia GNU GPL v3 rige el uso, la modificación y la distribución del reproductor de escritorio.'
+        : 'These terms cover the Toa website and its demo. The GNU GPL v3 governs how you can use, modify and distribute the desktop player.',
+    },
+    {
+      slug: 'privacy',
+      title: es ? 'Política de privacidad de Toa' : 'Toa privacy policy',
+      description: es
+        ? 'Qué datos recibe el sitio web, qué guarda el reproductor en tu equipo y cómo controlar lo que compartes con otros servicios.'
+        : 'What the website receives, what the player stores on your computer and how to control what you share with other services.',
+    },
   ];
 }
 export type Page = ReturnType<typeof pages>[number];
