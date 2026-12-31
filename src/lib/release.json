@@ -18,7 +18,7 @@
     "aur": "0.1.2",
     "homebrew": "0.1.2",
     "scoop": "0.1.2",
-    "winget": null
+    "winget": "0.1.2"
   },
   "history": [
     {
